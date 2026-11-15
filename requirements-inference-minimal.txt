@@ -1,0 +1,9 @@
+# Install torch/torchaudio from https://download.pytorch.org/whl/cpu first.
+# KenLM is supplied via --kenlm-module-dir; see KENLM_AND_CONFIG.md.
+torch==2.6.0
+torchaudio==2.6.0
+numpy==1.26.4
+scipy==1.14.1
+soundfile==0.13.1
+librosa==0.10.2.post1
+flashlight-text==0.0.7

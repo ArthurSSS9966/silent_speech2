@@ -1,0 +1,13 @@
+{
+  "input_contract": {
+    "sample_rate": 1000.0,
+    "channels": ["emg_0", "emg_1", "emg_2", "emg_3", "emg_4", "emg_5", "emg_6", "emg_7"],
+    "units": "REPLACE_WITH_VERIFIED_PHYSICAL_UNITS",
+    "scale_to_training": 1.0,
+    "mode": "replay",
+    "preprocessing": "causal-v1",
+    "device_qualified": false
+  },
+  "recordings": [],
+  "instructions": "This is a schema template, not acquired data. Add unique id, session, emg_file, text, articulation (silent/voiced/rest), and label_source (scripted_prompt/manual_transcript). Measure rate/montage/units and scale before use. Reserve independent sessions and prompts before calibration."
+}

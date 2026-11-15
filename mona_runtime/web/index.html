@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MONA / Research Console</title>
+<style>
+:root{--paper:#f6f3eb;--ink:#25372d;--muted:#58685e;--line:#d9ddcf;--accent:#456335;--surface:#fffcf4;--warn:#805721;--error:#9b3329}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;line-height:1.5}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#4563350c 1px,transparent 1px);background-size:14px 14px}
+header{display:flex;align-items:center;justify-content:space-between;padding:24px clamp(20px,5vw,70px);border-bottom:1px solid var(--line);position:relative}
+.brand{font-family:Georgia,serif;font-size:30px;letter-spacing:-1px}.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase}.tag{font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:2px;color:var(--warn)}
+main{max-width:1420px;margin:auto;padding:36px clamp(20px,5vw,70px);position:relative;display:grid;grid-template-columns:250px minmax(0,1fr);gap:48px}
+aside{border-right:1px solid var(--line);padding-right:26px}h1,h2{font-family:Georgia,serif;font-weight:400}h1{font-size:clamp(30px,4vw,52px);line-height:1.1;margin:8px 0 24px;letter-spacing:-1px}h2{font-size:23px;margin:24px 0 12px}
+button{font:inherit;cursor:pointer;background:transparent;color:var(--ink);border:1px solid #98a890;padding:10px 14px;border-radius:3px;transition:background .15s}button:hover:not(:disabled){background:#e4eadc}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);color:var(--surface);border-color:var(--accent)}.primary:hover:not(:disabled){background:#344c28}
+button:focus-visible,a:focus-visible{outline:3px solid #b78a36;outline-offset:3px}.controls{display:flex;gap:8px;flex-wrap:wrap}.stack{display:grid;gap:10px}.status{border-top:1px solid var(--line);padding:12px 0;font-size:13px}.status strong{display:block;font-weight:600}.note{color:var(--muted);font-size:12px}.warning{background:#eee5d1;padding:14px 18px;border:1px solid #d9caaa;font-size:13px;margin-bottom:28px}
+.transcript{min-height:160px;border-bottom:1px solid var(--line);padding:24px 0}.partial{font-family:Georgia,serif;font-size:clamp(26px,3.5vw,42px);line-height:1.3;margin:12px 0;color:var(--muted);overflow-wrap:anywhere}.final{font-family:Georgia,serif;font-size:24px;margin:14px 0;overflow-wrap:anywhere}.signal{margin:28px 0}canvas{display:block;width:100%;height:170px;background:var(--surface);border:1px solid var(--line)}.signalhead{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}.trace{max-height:180px;overflow:auto;font-size:12px;border-top:1px solid var(--line);padding-top:12px}.trace p{margin:4px 0}footer{font-size:11px;color:var(--muted);padding-top:24px}#error{color:var(--error);overflow-wrap:anywhere}#audioState{min-height:32px}.fade{animation:enter .45s ease-out}@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media(max-width:800px){main{grid-template-columns:1fr;gap:24px}aside{border-right:0;border-bottom:1px solid var(--line);padding:0 0 20px}.stack{display:flex;flex-wrap:wrap}.status{display:inline-block;min-width:45%}header{gap:12px;flex-wrap:wrap}.warning{margin-bottom:18px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div><span class="brand">MONA</span> <span class="eyebrow">/ Research Console</span></div><span class="tag" id="mode">No input connected</span></header>
+<main class="fade"><aside><p class="eyebrow">Session controls</p><div class="stack"><button class="primary" id="replay" disabled>Replay EMG</button><button id="finish" disabled>Finalize phrase</button><button id="stop" disabled>Stop input</button><button id="reconnect">Reconnect</button></div>
+<h2>Adapter monitor</h2><label class="note" for="adapters">Local acquisition session</label><select id="adapters" style="width:100%;padding:8px;margin:8px 0;background:var(--surface);color:var(--ink)"><option value="">Refresh to find an adapter</option></select><div class="controls"><button id="refreshAdapters">Refresh</button><button id="watchAdapter">Monitor</button></div>
+<h2>Speech output</h2><div class="controls"><button id="mute" aria-pressed="false">Mute</button><button id="cancel">Cancel speech</button><button id="retry" disabled>Play again</button></div><p id="audioState" class="note" aria-live="polite">Offline synthesis on this machine.</p>
+<div class="status"><strong>Service</strong><span id="service">Checking...</span></div><div class="status"><strong>Preprocessing</strong><span id="preprocessing">Unavailable</span></div><div class="status"><strong>Sample clock</strong><span id="clock">No samples</span></div><div class="status"><strong>Model</strong><span id="identity">Unavailable</span></div><div class="status"><strong>Live acquisition</strong><span>Blocked until device calibration</span></div><button id="export">Export event log</button><p class="note">No microphone input. No cloud transcription. Exports contain events, not reference transcripts.</p></aside>
+<section><p class="eyebrow">EMG to text to speech</p><h1>A window into silent speech.</h1><div class="warning" id="qualification">Checking model qualification. Replay is not live acquisition.</div>
+<div class="transcript"><span class="eyebrow">Partial transcript</span><div class="partial" id="partial" aria-live="polite">Waiting for EMG input.</div><span class="eyebrow">Finalized phrases</span><div id="finals" aria-live="polite"></div></div>
+<div class="signal"><div class="signalhead"><span class="eyebrow">Received signal / 8 channels</span><span class="note" id="packet">No packets</span></div><canvas id="plot" aria-label="Received eight-channel EMG signal plot"></canvas><p class="note">Plot autoscaling is visual only. It is not a physiological signal-quality assessment.</p></div>
+<p id="error" role="alert"></p><h2>Session trace</h2><div class="trace" id="trace" aria-live="off"></div><footer>Diagnostic accuracy and timing are separate from independent WER and measured audible onset.</footer></section></main>
+<script>
+const $=id=>document.getElementById(id);let socket=null,session=null,cursor=0,seq=0,stopped=false,muted=false,events=[],ackWait=null,startWait=null,playing=null,lastAudio=null,audioQueue=[],seenAudio=new Set(),plotSamples=[];
+function log(event){if(event.type==='audio'&&socket&&socket.readyState===1)send({type:'audio_ack',session:event.session,phrase_id:event.phrase_id});events.push({...event,client_ms:performance.now()});if(events.length>2000)events.shift();const p=document.createElement('p');p.textContent=`${event.type}: ${event.message||event.text||event.action||event.mode||''}`;$('trace').prepend(p);while($('trace').children.length>100)$('trace').lastChild.remove()}
+function draw(samples){plotSamples=plotSamples.concat(samples).slice(-500);const c=$('plot'),d=window.devicePixelRatio||1;c.width=c.clientWidth*d;c.height=170*d;const ctx=c.getContext('2d');ctx.scale(d,d);const w=c.clientWidth,h=170;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#d9ddcf';ctx.lineWidth=1;for(let j=0;j<8;j++){let y=(j+.5)*h/8;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}const scale=Math.max(.001,...plotSamples.flat().map(Math.abs));ctx.strokeStyle='#456335';for(let j=0;j<8;j++){ctx.beginPath();plotSamples.forEach((s,i)=>{const x=i*w/Math.max(1,plotSamples.length-1),y=(j+.5)*h/8-s[j]/scale*9;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}}
+async function playNext(){if(playing||muted||!audioQueue.length)return;const event=audioQueue.shift();lastAudio=event;$('retry').disabled=false;playing=new Audio(event.url);$('audioState').textContent=`Playing phrase ${event.phrase_id+1}`;playing.onended=()=>{playing=null;$('audioState').textContent='Speech finished.';playNext()};playing.onerror=()=>{playing=null;$('audioState').textContent='Audio unavailable; use Play again or inspect the trace.'};try{await playing.play();log({type:'playback-requested',phrase_id:event.phrase_id})}catch(e){playing=null;$('audioState').textContent='Browser blocked playback. Press Play again.'}}
+function cancelAudio(){audioQueue=[];if(playing){playing.pause();playing.currentTime=0;playing=null}$('audioState').textContent='Speech cancelled.'}
+function send(value){if(!socket||socket.readyState!==1)throw Error('Not connected');socket.send(JSON.stringify(value))}
+function pending(type){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error(`${type} timed out`)),30000);const done=v=>{clearTimeout(timer);resolve(v)};if(type==='ack')ackWait=done;else startWait=done})}
+async function connect(){if(socket&&socket.readyState===1)return;socket=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws`);await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=()=>reject(Error('Connection failed'))});socket.onclose=()=>{$('service').textContent='Disconnected';stopped=true;log({type:'disconnected'})};socket.onmessage=message=>{const e=JSON.parse(message.data);log(e);if(e.type==='error'){$('error').textContent=e.message;stopped=true}if(e.type==='started'){session=e.session;seq=e.next_seq;cursor=e.next_sample;$('mode').textContent=e.contract.mode.toUpperCase();$('clock').textContent=`${e.contract.sample_rate} samples/s`;if(startWait){startWait(e);startWait=null}}if(e.type==='ack'){seq=e.next_seq;cursor=e.next_sample;if(ackWait){ackWait(e);ackWait=null}}if(e.type==='partial')$('partial').textContent=e.text||'No confident text yet.';if(e.type==='final'){$('partial').textContent='Phrase finalized.';const p=document.createElement('p');p.className='final';p.textContent=e.text||'[abstained]';$('finals').append(p);while($('finals').children.length>100)$('finals').firstChild.remove()}if(e.type==='audio'){const key=`${e.session}:${e.phrase_id}`;if(!seenAudio.has(key)){seenAudio.add(key);if(seenAudio.size>4096)seenAudio.delete(seenAudio.values().next().value);if(!muted){audioQueue.push(e);if(audioQueue.length>8){audioQueue.shift();$('error').textContent='Playback backlog overflow; oldest pending speech dropped.'}playNext()}}}};if(session){const p=pending('start');send(monitoring?{type:'watch',session}:{type:'start',resume_session:session});await p}$('service').textContent='Connected'}
+async function replay() {
+  try {
+    await connect();
+    const response = await fetch('/fixture');
+    if (!response.ok) throw Error('No replay fixture installed');
+    const fixture = await response.json();
+    const startResponse = pending('start');
+    send(session ? {type:'reset'} : {type:'start',contract:fixture.contract});
+    await startResponse;
+    stopped = false; $('error').textContent = '';
+    $('replay').disabled = true; $('finish').disabled = true; $('stop').disabled = false;
+    const started = performance.now();
+    for (let i = 0; i < fixture.samples.length && !stopped; i += 128) {
+      const chunk = fixture.samples.slice(i, i + 128);
+      // Deliver after the packet's last simulated acquisition sample, not before it.
+      const due = started + (i + chunk.length - 1) / fixture.contract.sample_rate * 1000;
+      const delay = due - performance.now();
+      if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
+      if (stopped) break;
+      const acknowledged = pending('ack');
+      send({type:'samples',schema:1,seq,start:cursor,timestamp:cursor/fixture.contract.sample_rate,samples:chunk});
+      draw(chunk);
+      await acknowledged;
+      $('packet').textContent = `${cursor} samples / ${seq} packets`;
+    }
+    if (!stopped) {
+      const finalized = pending('ack'); send({type:'finalize'}); await finalized;
+    }
+    $('finish').disabled = false;
+  } catch (error) { $('error').textContent = error.message; }
+  finally { $('replay').disabled = false; $('stop').disabled = true; }
+}
+$('replay').onclick=replay;
+$('stop').onclick=()=>{stopped=true;$('finish').disabled=false};
+$('finish').onclick=()=>{try{send({type:'finalize'})}catch(e){$('error').textContent=e.message}};
+$('reconnect').onclick=()=>connect().catch(e=>$('error').textContent=e.message);
+$('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Unmute':'Mute';$('mute').setAttribute('aria-pressed',String(muted));if(muted)cancelAudio();if(session)send({type:'mute',muted})};
+$('cancel').onclick=()=>{cancelAudio();if(session)send({type:'cancel'})};
+$('retry').onclick=()=>{
+  if(muted){$('audioState').textContent='Unmute before playing speech again.';return}
+  if(lastAudio&&audioQueue.length<8){audioQueue.push(lastAudio);playNext()}
+};
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify(events,null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='mona-session-events.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+fetch('/health').then(r=>r.json()).then(h=>{$('service').textContent=h.software_ready?'Software ready':'Not ready';$('identity').textContent=(h.model_identity||'').slice(0,16)||'Unavailable';$('preprocessing').textContent=h.preprocessing||'Unavailable';$('qualification').textContent=`${h.qualification||h.error||'Unavailable'} / Live ready: ${h.live_ready}. Replay is not live acquisition.`;$('replay').disabled=!h.software_ready}).catch(e=>$('error').textContent=e.message);draw([]);
+</script>
+<script>
+// A vendor/LSL adapter owns acquisition; the browser can monitor and finalize.
+let monitoring = false;
+$('refreshAdapters').onclick = async () => {
+  try {
+    const response = await fetch('/sessions');
+    const data = await response.json();
+    $('adapters').textContent = '';
+    const empty = document.createElement('option');
+    empty.value = ''; empty.textContent = 'Select a local adapter session';
+    $('adapters').append(empty);
+    for (const record of data.sessions || []) {
+      const option = document.createElement('option');
+      option.value = record.id;
+      option.textContent = `${record.contract.mode} / ${record.id.slice(0, 8)}`;
+      $('adapters').append(option);
+    }
+  } catch (error) { $('error').textContent = error.message; }
+};
+$('watchAdapter').onclick = async () => {
+  try {
+    const target = $('adapters').value;
+    if (!target) throw Error('Select an adapter session. Hardware qualification is required for live mode.');
+    cancelAudio();
+    if (socket) { socket.onclose = null; socket.close(); socket = null; }
+    session = null;
+    await connect();
+    const wait = pending('start');
+    send({ type: 'watch', session: target });
+    await wait;
+    monitoring = true; draw([]);
+    $('replay').disabled = true; $('finish').disabled = false;
+    $('stop').disabled = false; $('stop').textContent = 'Stop monitoring';
+    $('partial').textContent = 'Monitoring adapter. Waiting for EMG.';
+  } catch (error) { $('error').textContent = error.message; }
+};
+const stopReplay = $('stop').onclick;
+$('stop').onclick = () => {
+  if (!monitoring) return stopReplay();
+  if (socket) { socket.onclose = null; socket.close(); socket = null; }
+  session = null; monitoring = false;
+  $('replay').disabled = false; $('finish').disabled = true;
+  $('stop').disabled = true; $('stop').textContent = 'Stop input';
+  $('service').textContent = 'Monitoring stopped; adapter acquisition is unchanged.';
+};
+const previousLog = log;
+log = function(event) {
+  previousLog(event);
+  if (event.type === 'signal') {
+    draw(event.samples);
+    $('packet').textContent = `${event.input_samples} acquisition samples`;
+  }
+};
+$('retry').onclick = () => {
+  if (muted) { $('error').textContent = 'Unmute before replaying speech.'; return; }
+  if (lastAudio) { audioQueue.push(lastAudio); playNext(); }
+};
+</script></body></html>

@@ -1,0 +1,9 @@
+-r requirements-data-repair.txt
+pytorch-lightning==2.5.0.post0
+fastapi==0.115.6
+uvicorn==0.34.0
+httpx==0.28.1
+websockets==14.1
+wandb==0.19.1
+typer==0.12.3
+click==8.1.8

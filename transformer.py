@@ -55,7 +55,10 @@ class TransformerEncoderLayer(nn.Module):
         Shape:
             see the docs in Transformer class.
         """
-        src2 = self.self_attn(src)
+        if is_causal and src_mask is None:
+            src_mask = torch.ones(src.size(0), src.size(0), dtype=torch.bool,
+                                  device=src.device).triu(1)
+        src2 = self.self_attn(src, key_padding_mask=src_key_padding_mask, attn_mask=src_mask)
         src = src + self.dropout1(src2) * self.beta
         src = self.norm1(src)
         src2 = self.linear2(self.dropout(self.activation(self.linear1(src))))
@@ -89,7 +92,7 @@ class MultiHeadAttention(nn.Module):
     else:
         self.relative_positional = None
 
-  def forward(self, x):
+  def forward(self, x, key_padding_mask=None, attn_mask=None):
     """Runs the multi-head self-attention layer.
 
     Args:
@@ -110,6 +113,22 @@ class MultiHeadAttention(nn.Module):
         # (bh)qk
         logits = logits + position_logits.view(b,h,l,l)
 
+    if key_padding_mask is not None:
+        if key_padding_mask.shape != (x.size(1), x.size(0)):
+            raise ValueError("Expected padding mask with shape (batch, time)")
+        if key_padding_mask.dtype != torch.bool and not key_padding_mask.is_floating_point():
+            raise ValueError("Padding mask must be boolean or floating point")
+        padding = key_padding_mask[:, None, None, :]
+        logits = logits.masked_fill(padding, float("-inf")) if padding.dtype == torch.bool else logits + padding
+    if attn_mask is not None:
+        if attn_mask.shape != (x.size(0), x.size(0)):
+            raise ValueError("Expected attention mask with shape (time, time)")
+        if attn_mask.dtype != torch.bool and not attn_mask.is_floating_point():
+            raise ValueError("Attention mask must be boolean or floating point")
+        mask = attn_mask[None, None, :, :]
+        logits = logits.masked_fill(mask, float("-inf")) if mask.dtype == torch.bool else logits + mask
+    if torch.isneginf(logits).all(dim=-1).any() or torch.isnan(logits).any() or torch.isposinf(logits).any():
+        raise ValueError("Attention mask removes every key or contains NaNs")
     probs = F.softmax(logits, dim=-1)
     probs = self.dropout(probs)
     o = torch.einsum('bhqk,bhka->bhqa', probs, v)

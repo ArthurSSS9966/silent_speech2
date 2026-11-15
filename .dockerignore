@@ -1,0 +1,10 @@
+**
+!Dockerfile.runtime
+!requirements-inference-minimal.txt
+!mona_cpu.py
+!transformer.py
+!kenlm_adapter.py
+!mona_runtime/
+!mona_runtime/**
+**/__pycache__/
+**/*.pyc

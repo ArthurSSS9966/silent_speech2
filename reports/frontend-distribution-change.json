@@ -1,0 +1,55 @@
+{
+  "rows": [
+    {
+      "id": "silent_parallel_data/5-10_silent/143_info.json",
+      "compared_samples": 1568,
+      "rmse": 22.9638729095459,
+      "correlation": 0.07685096065288095
+    },
+    {
+      "id": "silent_parallel_data/5-10_silent/168_info.json",
+      "compared_samples": 1296,
+      "rmse": 25.504003524780273,
+      "correlation": -0.007253783982382542
+    },
+    {
+      "id": "silent_parallel_data/5-11_silent/110_info.json",
+      "compared_samples": 1512,
+      "rmse": 20.4135684967041,
+      "correlation": 0.04877781435262756
+    },
+    {
+      "id": "silent_parallel_data/5-11_silent/176_info.json",
+      "compared_samples": 1752,
+      "rmse": 19.028621673583984,
+      "correlation": 0.03889441090589128
+    },
+    {
+      "id": "silent_parallel_data/5-8_silent/145_info.json",
+      "compared_samples": 1312,
+      "rmse": 21.696678161621094,
+      "correlation": 0.06428022018266527
+    },
+    {
+      "id": "silent_parallel_data/5-8_silent/221_info.json",
+      "compared_samples": 1184,
+      "rmse": 22.799062728881836,
+      "correlation": 0.016666409981394056
+    },
+    {
+      "id": "silent_parallel_data/5-9_silent/126_info.json",
+      "compared_samples": 1512,
+      "rmse": 22.195695877075195,
+      "correlation": 0.03243525763079725
+    },
+    {
+      "id": "silent_parallel_data/5-9_silent/127_info.json",
+      "compared_samples": 1184,
+      "rmse": 25.31216049194336,
+      "correlation": -0.026166643719571666
+    }
+  ],
+  "equivalent": false,
+  "scope": "Fixed legacy eight-sample crop offset removed; frequency-dependent causal delay not compensated. No heldout inference.",
+  "decision": "Train/fine-tune a causal model; do not deploy the offline checkpoint under a relabeled frontend."
+}

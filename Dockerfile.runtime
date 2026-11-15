@@ -1,0 +1,21 @@
+FROM python:3.10-slim-bookworm@sha256:5be5aaecb962a41567bc8041f1e9e3432cb085b037fe057f9a562630b2e4b370 AS kenlm-builder
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential cmake libboost-all-dev libeigen3-dev libbz2-dev liblzma-dev zlib1g-dev && rm -rf /var/lib/apt/lists/*
+RUN pip wheel --no-deps kenlm==0.3.0 --wheel-dir /wheels
+
+FROM python:3.10-slim-bookworm@sha256:5be5aaecb962a41567bc8041f1e9e3432cb085b037fe057f9a562630b2e4b370
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 MONA_BUNDLE=/bundle/bundle-linux.json MONA_AUDIO_DIR=/audio MONA_FIXTURE=/bundle/fixture.json
+RUN apt-get update && apt-get install -y --no-install-recommends espeak-ng libsndfile1 libgomp1 libbz2-1.0 liblzma5 && rm -rf /var/lib/apt/lists/*
+COPY --from=kenlm-builder /wheels /wheels
+RUN pip install /wheels/*.whl && rm -rf /wheels
+RUN pip install filelock typing-extensions networkx jinja2 fsspec sympy==1.13.1
+RUN pip install --no-deps torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+WORKDIR /app
+COPY requirements-inference-minimal.txt .
+RUN pip install -r requirements-inference-minimal.txt fastapi==0.115.6 uvicorn==0.34.0 websockets==14.1
+COPY mona_cpu.py transformer.py kenlm_adapter.py ./
+COPY mona_runtime ./mona_runtime
+RUN mkdir -p /audio && chown 10001:10001 /audio
+USER 10001:10001
+EXPOSE 8765
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD python -c "import urllib.request,json,sys; h=json.load(urllib.request.urlopen('http://127.0.0.1:8765/health'));sys.exit(not h.get('software_ready',False))"
+CMD ["python", "-m", "uvicorn", "mona_runtime.service:app", "--host", "0.0.0.0", "--port", "8765", "--ws-max-size", "262144", "--ws-max-queue", "4"]

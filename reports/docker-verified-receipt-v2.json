@@ -1,0 +1,14 @@
+{
+  "image_tag": "mona-local:software-handoff",
+  "created_utc": "2026-10-17T06:09:43.9459896Z",
+  "bound_to": "127.0.0.1:8766",
+  "image_id": "sha256:ba183e0217a751c6db77ef5e2e47bca996ae33650a70379a51e67f73152c327e",
+  "no_new_privileges": [
+    "no-new-privileges"
+  ],
+  "container_id": "7d0503d632b0ff8ce223daf5ffbfbcc212a3c072b9f4a54c6a182e29c9567aa7",
+  "pip_check": "No broken requirements found.",
+  "health": "healthy",
+  "cpu_only": true,
+  "read_only_root": true
+}

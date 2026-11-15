@@ -1,0 +1,283 @@
+{
+  "schema": 1,
+  "created_utc": "2026-10-17T06:09:56.012778+00:00",
+  "scope": "Hardware-independent software integration; not independent model-quality acceptance",
+  "tests": {
+    "python_count": 70,
+    "python_passed": true,
+    "client_logic": "Client syntax, DOM bindings, replay, audio acknowledgement, muted retry and watcher reconnect checks passed.",
+    "real_browser_visual_autoplay_verified": false
+  },
+  "resume": {
+    "checkpoints": [
+      {
+        "path": "prepared/unified-cli-smoke/checkpoints/last.ckpt",
+        "sha256": "6b23854c2fceb2e6d3e62605f5ffed7ea9497fe9ec763144f8ce5387942be824",
+        "global_step": 4,
+        "optimizer_steps": [
+          4
+        ],
+        "scheduler_step": 4,
+        "rng_keys": [
+          "torch",
+          "python",
+          "numpy",
+          "cuda"
+        ]
+      },
+      {
+        "path": "prepared/unified-cli-resume/checkpoints/last.ckpt",
+        "sha256": "da8e4d22b91f5bb4d2bf515331b3635d06eea4a0568003826b0c2e6449963aad",
+        "global_step": 6,
+        "optimizer_steps": [
+          6
+        ],
+        "scheduler_step": 6,
+        "rng_keys": [
+          "torch",
+          "python",
+          "numpy",
+          "cuda"
+        ]
+      }
+    ],
+    "fixed_dev_id": "silent_parallel_data/5-6_silent/1_info.json",
+    "strict_reload_fixed_batch_identical": true,
+    "rng_draws_identical": true,
+    "cuda_rng_restore_exercised": false
+  },
+  "environments": {
+    "cpu": {
+      "python": "3.10.22",
+      "torch": "2.6.0+cpu",
+      "torchaudio": "2.6.0+cpu",
+      "cuda_binaries": null,
+      "lightning": "2.5.0.post0",
+      "pip_check": "No broken requirements found.",
+      "gpu_training_launched": false
+    },
+    "cuda": {
+      "python": "3.10.22",
+      "torch": "2.6.0+cu124",
+      "torchaudio": "2.6.0+cu124",
+      "cuda_binaries": "12.4",
+      "lightning": "2.5.0.post0",
+      "pip_check": "No broken requirements found.",
+      "gpu_training_launched": false
+    }
+  },
+  "causal_diagnostic": {
+    "steps": 200,
+    "training_per": 0.04424778761061947,
+    "utterances": 8,
+    "checkpoint_sha256": "dc328896dc77db87dd0c7fbfbd6eae1f727b526c65697c2018a2e2c1d4157f19",
+    "window_samples": 1760
+  },
+  "raw_host": {
+    "mode": "replay",
+    "cycles": 1,
+    "wall_seconds": 2.8280000000013388,
+    "duplicate_final_events": 0,
+    "stage_p50_p95_seconds": {
+      "preprocessing_seconds": [
+        0.0006141000012576114,
+        0.0007785799993143882
+      ],
+      "model_seconds": [
+        0.011344450000251527,
+        0.011757269999179698
+      ],
+      "beam_seconds": [
+        0.037726550001025316,
+        0.0665446150009302
+      ]
+    },
+    "final_text": "AT THE WINDOW",
+    "final_events": 1,
+    "audio_count": 1,
+    "phrase_timings": [
+      {
+        "phrase_id": 0,
+        "reason": "manual",
+        "final_to_audio_delivery_seconds": 0.7959999999984575,
+        "last_sample_to_audio_delivery_seconds": 0.8809999999975844,
+        "manual_endpoint_to_audio_delivery_seconds": 0.875
+      }
+    ],
+    "report": "reports/final-host-raw-v2.json"
+  },
+  "raw_multi_window": {
+    "mode": "replay",
+    "cycles": 1,
+    "wall_seconds": 4.015999999999622,
+    "duplicate_final_events": 0,
+    "stage_p50_p95_seconds": {
+      "preprocessing_seconds": [
+        0.0005979999987175688,
+        0.0007297450005353312
+      ],
+      "model_seconds": [
+        0.011009550000380841,
+        0.011840049999591429
+      ],
+      "beam_seconds": [
+        0.0411345499996969,
+        0.08402742500038585
+      ]
+    },
+    "final_text": "AT THE WINDOW",
+    "final_events": 2,
+    "audio_count": 1,
+    "phrase_timings": [
+      {
+        "phrase_id": 0,
+        "reason": "window_limit",
+        "final_to_audio_delivery_seconds": 0.6559999999990396,
+        "last_sample_to_audio_delivery_seconds": -0.5350000000034925,
+        "manual_endpoint_to_audio_delivery_seconds": null
+      }
+    ],
+    "report": "reports/final-long-raw-v2.json"
+  },
+  "raw_docker": {
+    "mode": "replay",
+    "cycles": 1,
+    "wall_seconds": 3.311999999998079,
+    "duplicate_final_events": 0,
+    "stage_p50_p95_seconds": {
+      "preprocessing_seconds": [
+        0.0005853669999851263,
+        0.007926602799307122
+      ],
+      "model_seconds": [
+        0.00944790900030057,
+        0.8170313055999024
+      ],
+      "beam_seconds": [
+        0.0386056594998081,
+        0.161909561549919
+      ]
+    },
+    "final_text": "AT THE WINDOW",
+    "final_events": 1,
+    "audio_count": 1,
+    "phrase_timings": [
+      {
+        "phrase_id": 0,
+        "reason": "manual",
+        "final_to_audio_delivery_seconds": 0.9070000000028813,
+        "last_sample_to_audio_delivery_seconds": 1.1630000000004657,
+        "manual_endpoint_to_audio_delivery_seconds": 0.9690000000009604
+      }
+    ],
+    "report": "reports/final-docker-raw-v3.json"
+  },
+  "docker": {
+    "image_tag": "mona-local:software-handoff",
+    "created_utc": "2026-10-17T06:09:43.9459896Z",
+    "bound_to": "127.0.0.1:8766",
+    "image_id": "sha256:ba183e0217a751c6db77ef5e2e47bca996ae33650a70379a51e67f73152c327e",
+    "no_new_privileges": [
+      "no-new-privileges"
+    ],
+    "container_id": "7d0503d632b0ff8ce223daf5ffbfbcc212a3c072b9f4a54c6a182e29c9567aa7",
+    "pip_check": "No broken requirements found.",
+    "health": "healthy",
+    "cpu_only": true,
+    "read_only_root": true
+  },
+  "prepared_frontend_soak": {
+    "mode": "prepared_replay",
+    "wall_seconds": 1801.3279999999995,
+    "cycles": 702,
+    "duplicate_final_events": 0,
+    "processing_p50_p95_seconds": [
+      0.06433980000019801,
+      0.08404903499849752
+    ]
+  },
+  "development_integration_model": {
+    "metrics": {
+      "word_edits": 8,
+      "words": 6,
+      "char_edits": 29,
+      "characters": 27,
+      "phone_edits": 31,
+      "phones": 25,
+      "utterances": 4,
+      "wer": 1.3333333333333333,
+      "cer": 1.0740740740740742,
+      "per": 1.24,
+      "empty_rate": 0.0
+    },
+    "repeat_predictions_and_metrics_identical": true,
+    "limited_to_four_examples": true,
+    "quality_gate_passed": false
+  },
+  "asset_hashes": {
+    "checkpoint": {
+      "path": "model.pt",
+      "sha256": "dc328896dc77db87dd0c7fbfbd6eae1f727b526c65697c2018a2e2c1d4157f19",
+      "bytes": 1238018
+    },
+    "lexicon": {
+      "path": "D:\\BlcRepo\\OtherCode\\Generative_Neuroscience\\silent_speech2\\cmudict.txt",
+      "sha256": "98ab3b7d98dafb74ec526711e7f30e6baa54506d40cf401744dbfba00e018323",
+      "bytes": 3592435
+    },
+    "language_model": {
+      "path": "D:\\BlcRepo\\OtherCode\\Generative_Neuroscience\\silent_speech2\\lm.binary",
+      "sha256": "a24953ce3f013bbf5f4a1c9f5a0e5482bc56eaa81638276de522f39e62ff3a56",
+      "bytes": 945699324
+    }
+  },
+  "evidence_sha256": {
+    "reports/software-tests-final.stderr.txt": "b5e6f6fa021a25fc1633c184bf7654f835aafbc3b55149d4f78b8f4bdda48ec0",
+    "prepared/causal-overfit-v1/report.json": "661d3060ba619bdc7a18dabd79ba0565e4be49c097901d392e0bf01fd76c2468",
+    "reports/software-soak-30min.json": "5e9d0d3e9a0eb5b57d7e3abf51949afffb9bea817669ef53f73f385dfb26c9dc",
+    "reports/software-dev-evaluation.json": "81fd07fec4efecc351bcd2a527a992d5a3aa6a4c1546d83260deab46682b4238",
+    "reports/software-dev-repeat.json": "e0af34fc721cf2aa263c15bf1ef3afb9184f90f06c07d7dcfbcaed7d02cddf2a",
+    "reports/final-host-raw-v2.json": "518e84bbfe2e72c86f8a8df0bf8efb3783aefead0b28b6373d2df01b6b5f43e1",
+    "reports/final-long-raw-v2.json": "d459677555a79366e958000d5928119370f87dcec28119ab4e1b5c07792f25be",
+    "reports/final-docker-raw-v3.json": "810afed339dc30f65b24ea0a3e763002ca907cb374678a2349e9683d97717f88",
+    "reports/docker-verified-receipt-v2.json": "6e95d32cef7993188728b877c875d7ad725403a38ee1ecec5c361db24448b9bf",
+    "prepared/release-raw-diagnostic-v2/bundle.json": "b27df1aaaad61d6a5a05a5bc325c2ae68b8f1db009cc95e549b8f9323e315ced"
+  },
+  "source_sha256": {
+    "mona_runtime/__init__.py": "ffd5bd533769055a0b8175c357b63da01929d5299b085b28811435d6b6b61b53",
+    "mona_runtime/analyze_frontends.py": "e22ff1e3ad1431a4f19813d425fa244b92af2b4fdf36412ca08d75714e856adf",
+    "mona_runtime/assets.py": "f2c5acac431461cb6d960ecdbc2d3e0c3311f34840e869a0d6d11459adab4ad4",
+    "mona_runtime/bridge.py": "32c1266d2772e0f9c1ca440dd90f7392709b7f2f77488b7c96e46e6cf633a5b8",
+    "mona_runtime/engine.py": "901aad3168f5812441b6d332ac5e546a83455b3635ac86a328b4b70eec145c9a",
+    "mona_runtime/evaluate.py": "b775a7d1dd676c80704df4e29d14bd06c8d83954965e38eefc5ff4858bb14e61",
+    "mona_runtime/fixture.py": "35c552c3488010a7d4fcae0cfcdf2073e0057fc5afbc894d670e0033cd9fcad1",
+    "mona_runtime/personal.py": "853106a6d0dddae102eab5768ea86ec97f4a7580eeb13ee9ce52db4899f9c16c",
+    "mona_runtime/qualification.py": "2dc4e132146d08cfe875aa3aaea12dd92b4e61f7998200b20485ecfeea6c85de",
+    "mona_runtime/release.py": "116c337a7b55bbce9ce2eb28ab58fb21efad6fcf19d9db7a81042cc7553128e9",
+    "mona_runtime/replay.py": "cc2919dfd2a763cf645b11188643fb724310023f43f7b696d6dd26a11bb12044",
+    "mona_runtime/service.py": "9d25faf3a17767f97369c954250cc25ed67804452a0d1084ac497644758afb59",
+    "mona_runtime/stream.py": "6f187d57201c8ca42e28821fda8391759e48034c53dfe9deb82c29392cf7b63d",
+    "mona_runtime/training.py": "99960ba170da5caf465c3f24c26c0b874c24c469170428c47cf59a3aafb5c62e",
+    "mona_runtime/tts.py": "4a75ab5cd0b34ea87fbff7fafdf65cae2be8eccd2453e0c50f7214f34f47024f",
+    "icml_models.py": "34ad3cb343f015c0bd3c07fcd27c3e811542cb8570f7e4bd62a8a55b0198b0de",
+    "run_pipeline.py": "09f4bbfc30e887a2ee5067603d8589392bb806328e47137b4282760774db91d7",
+    "Dockerfile.runtime": "5e64bf0df47ff88067b7d757762d52869798ce355404e1c22fece4616ffb413d",
+    ".dockerignore": "0a4343e54b904a382b9b94edad7ca54c112a573c22a79a0d587e3d0ea44bb4c7",
+    "mona_cpu.py": "dbe9a235fd339dae44cece97c46260d0a8d7e2141bfa6bd0337c98a1115a93e7",
+    "transformer.py": "dc573840fd424ab581f875b7a7062bb8944c6a828df725a5646c25ea3778014d",
+    "kenlm_adapter.py": "c5619252f3ad9c0edca63fe499cc3c330d3d930e0ab3a295f7202c4509c3705f",
+    "prepared_data.py": "2f15e07dd28033b00993c13b075a87aab978c18b1b93a617f56f2ffb9ee5c4d7",
+    "mona_runtime/web/index.html": "3a4f5d300b88a595adb8d27bca546e5af2184101fc3fd78c9e80b15aa9e80614",
+    "tests/test_client.cjs": "d3d55a5dab1edc88ff370f4ac46d56ac83d9c07233cd6b6fa45a6abc410ceed7",
+    "scripts/summarize_software_validation.py": "e0c0f02c6b8058463842fdbd2a225cb828e07861a7054206f891e0e22ea9974a"
+  },
+  "full_gpu_training": "Deferred by user; manual launcher only, no scheduler or process termination",
+  "live_qualified": false,
+  "remaining": [
+    "Full GPU training and independent model-quality acceptance",
+    "Real EMG device, calibration, rest/endpoint threshold qualification",
+    "Physical audible-onset measurement",
+    "Real-browser visual/mobile/autoplay QA",
+    "Exact historical speech-only LibriSpeech mixing/Slurm recipe is not certified"
+  ]
+}

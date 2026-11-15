@@ -1,0 +1,30 @@
+{
+  "seed": 20261016,
+  "preprocessing": "causal-v1",
+  "window_samples": 4096,
+  "model": {
+    "input_channels": 8,
+    "d_model": 64,
+    "num_heads": 4,
+    "attn_layers": 2,
+    "d_inner": 256,
+    "num_outs": 41,
+    "relative_positional_distance": 100,
+    "latent_affine": true
+  },
+  "loss_weights": {"emg_ctc": 1.0, "audio_ctc": 0.0, "crossCon": 0.0, "supTcon": 0.0},
+  "contrastive_frame_cap": 128,
+  "dropout": 0.0,
+  "learning_rate": 0.001,
+  "weight_decay": 0.0,
+  "warmup_steps": 1,
+  "epochs": 2,
+  "batch_size": 4,
+  "train_limit": 8,
+  "dev_limit": 4,
+  "accelerator": "cpu",
+  "devices": 1,
+  "precision": "32-true",
+  "workers": 0,
+  "threads": 4
+}

@@ -185,3 +185,24 @@ poetry.toml
 pyrightconfig.json
 
 # End of https://www.toptal.com/developers/gitignore/api/python
+
+# Isolated local inference runtimes (including incomplete environment clones).
+.conda/
+
+# Downloaded pronunciation resources and generated safe training artifacts.
+.cache/
+prepared/
+
+# Research recordings and runtime assets are mounted/versioned outside source.
+data/
+models/
+scratch/
+kenlm/
+gaddy-alignments/
+*.binary
+*.pkl
+*.ckpt
+*.pt
+*.npy
+*.wav
+*.flac

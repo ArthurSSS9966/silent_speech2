@@ -1,0 +1,580 @@
+{
+  "wall_seconds": 2.8280000000013388,
+  "paced": true,
+  "cycles": 1,
+  "mode": "replay",
+  "partial_events": 7,
+  "duplicate_final_events": 0,
+  "processing_p50_p95_seconds": [
+    0.04945630000111123,
+    0.07721086000001379
+  ],
+  "stage_p50_p95_seconds": {
+    "preprocessing_seconds": [
+      0.0006141000012576114,
+      0.0007785799993143882
+    ],
+    "model_seconds": [
+      0.011344450000251527,
+      0.011757269999179698
+    ],
+    "beam_seconds": [
+      0.037726550001025316,
+      0.0665446150009302
+    ]
+  },
+  "results": [
+    {
+      "cycle": 0,
+      "mode": "replay",
+      "final_text": "AT THE WINDOW",
+      "final_events": 1,
+      "audio_count": 1,
+      "audio_valid": true,
+      "audio_nonzero": true,
+      "synthesis_seconds": 0.7825536999989708,
+      "endpoint_to_audio_delivery_seconds": 0.875,
+      "last_sample_to_audio_delivery_seconds": 0.8809999999975844,
+      "phrase_timings": [
+        {
+          "phrase_id": 0,
+          "reason": "manual",
+          "final_to_audio_delivery_seconds": 0.7959999999984575,
+          "last_sample_to_audio_delivery_seconds": 0.8809999999975844,
+          "manual_endpoint_to_audio_delivery_seconds": 0.875
+        }
+      ],
+      "trace": [
+        {
+          "type": "ack",
+          "seq": 0,
+          "next_seq": 1,
+          "next_sample": 128,
+          "preprocessing_seconds": 0.0005803999993077014,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 0.14099999999962165
+        },
+        {
+          "schema": 1,
+          "type": "partial",
+          "session": "7a71d7895c0b4a65b770b64324556975",
+          "phrase_id": 0,
+          "revision": 1,
+          "text": "AT THE",
+          "stable_words": 0,
+          "reason": "manual",
+          "abstained": false,
+          "speakable": false,
+          "confidence": 0.968017041683197,
+          "confidence_kind": "uncalibrated_active_phone_mean",
+          "phone_ids": [
+            1,
+            30,
+            39,
+            9,
+            2,
+            39
+          ],
+          "queue_wait_seconds": 3.300000025774352e-05,
+          "model_seconds": 0.010949499999696855,
+          "beam_seconds": 0.009631199998693774,
+          "processing_seconds": 0.020873299999948358,
+          "mode": "replay",
+          "model_identity": "b27df1aaaad61d6a5a05a5bc325c2ae68b8f1db009cc95e549b8f9323e315ced",
+          "input_samples": 256,
+          "buffered_samples": 176,
+          "server_event_ns": 19093031000000,
+          "client_received_seconds": 0.2969999999986612
+        },
+        {
+          "type": "ack",
+          "seq": 1,
+          "next_seq": 2,
+          "next_sample": 256,
+          "preprocessing_seconds": 0.0005806000008306,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 0.2969999999986612
+        },
+        {
+          "type": "ack",
+          "seq": 2,
+          "next_seq": 3,
+          "next_sample": 384,
+          "preprocessing_seconds": 0.0006141000012576114,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 0.39099999999962165
+        },
+        {
+          "schema": 1,
+          "type": "partial",
+          "session": "7a71d7895c0b4a65b770b64324556975",
+          "phrase_id": 0,
+          "revision": 2,
+          "text": "AT",
+          "stable_words": 0,
+          "reason": "manual",
+          "abstained": false,
+          "speakable": false,
+          "confidence": 0.9677609801292419,
+          "confidence_kind": "uncalibrated_active_phone_mean",
+          "phone_ids": [
+            1,
+            30,
+            39,
+            9,
+            2,
+            39
+          ],
+          "queue_wait_seconds": 4.140000237384811e-05,
+          "model_seconds": 0.011808999999630032,
+          "beam_seconds": 0.01750750000064727,
+          "processing_seconds": 0.029685800000152085,
+          "mode": "replay",
+          "model_identity": "b27df1aaaad61d6a5a05a5bc325c2ae68b8f1db009cc95e549b8f9323e315ced",
+          "input_samples": 512,
+          "buffered_samples": 352,
+          "server_event_ns": 19093281000000,
+          "client_received_seconds": 0.5469999999986612
+        },
+        {
+          "type": "ack",
+          "seq": 3,
+          "next_seq": 4,
+          "next_sample": 512,
+          "preprocessing_seconds": 0.0006076999998185784,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 0.5469999999986612
+        },
+        {
+          "type": "ack",
+          "seq": 4,
+          "next_seq": 5,
+          "next_sample": 640,
+          "preprocessing_seconds": 0.0006121999977040105,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 0.6559999999990396
+        },
+        {
+          "schema": 1,
+          "type": "partial",
+          "session": "7a71d7895c0b4a65b770b64324556975",
+          "phrase_id": 0,
+          "revision": 3,
+          "text": "IT",
+          "stable_words": 0,
+          "reason": "manual",
+          "abstained": false,
+          "speakable": false,
+          "confidence": 0.97962486743927,
+          "confidence_kind": "uncalibrated_active_phone_mean",
+          "phone_ids": [
+            1,
+            30,
+            39,
+            9,
+            39
+          ],
+          "queue_wait_seconds": 4.340000305091962e-05,
+          "model_seconds": 0.011064099999202881,
+          "beam_seconds": 0.024137699998391327,
+          "processing_seconds": 0.03558510000220849,
+          "mode": "replay",
+          "model_identity": "b27df1aaaad61d6a5a05a5bc325c2ae68b8f1db009cc95e549b8f9323e315ced",
+          "input_samples": 768,
+          "buffered_samples": 528,
+          "server_event_ns": 19093546000000,
+          "client_received_seconds": 0.8280000000013388
+        },
+        {
+          "type": "ack",
+          "seq": 5,
+          "next_seq": 6,
+          "next_sample": 768,
+          "preprocessing_seconds": 0.0005876000032003503,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 0.8280000000013388
+        },
+        {
+          "type": "ack",
+          "seq": 6,
+          "next_seq": 7,
+          "next_sample": 896,
+          "preprocessing_seconds": 0.0007772999997541774,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 0.8909999999996217
+        },
+        {
+          "schema": 1,
+          "type": "partial",
+          "session": "7a71d7895c0b4a65b770b64324556975",
+          "phrase_id": 0,
+          "revision": 4,
+          "text": "AT THE",
+          "stable_words": 0,
+          "reason": "manual",
+          "abstained": false,
+          "speakable": false,
+          "confidence": 0.99464350938797,
+          "confidence_kind": "uncalibrated_active_phone_mean",
+          "phone_ids": [
+            1,
+            30,
+            39,
+            9,
+            2,
+            39,
+            35,
+            16
+          ],
+          "queue_wait_seconds": 3.389999983482994e-05,
+          "model_seconds": 0.011274500000581611,
+          "beam_seconds": 0.03282170000238693,
+          "processing_seconds": 0.04449920000115526,
+          "mode": "replay",
+          "model_identity": "b27df1aaaad61d6a5a05a5bc325c2ae68b8f1db009cc95e549b8f9323e315ced",
+          "input_samples": 1024,
+          "buffered_samples": 704,
+          "server_event_ns": 19093812000000,
+          "client_received_seconds": 1.0780000000013388
+        },
+        {
+          "type": "ack",
+          "seq": 7,
+          "next_seq": 8,
+          "next_sample": 1024,
+          "preprocessing_seconds": 0.0006223000018508174,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 1.0780000000013388
+        },
+        {
+          "type": "ack",
+          "seq": 8,
+          "next_seq": 9,
+          "next_sample": 1152,
+          "preprocessing_seconds": 0.0007836999975552317,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 1.1559999999990396
+        },
+        {
+          "schema": 1,
+          "type": "partial",
+          "session": "7a71d7895c0b4a65b770b64324556975",
+          "phrase_id": 0,
+          "revision": 5,
+          "text": "AT THE WINDOW",
+          "stable_words": 0,
+          "reason": "manual",
+          "abstained": false,
+          "speakable": false,
+          "confidence": 0.9920079112052917,
+          "confidence_kind": "uncalibrated_active_phone_mean",
+          "phone_ids": [
+            1,
+            30,
+            39,
+            9,
+            2,
+            39,
+            35,
+            16,
+            22,
+            8,
+            24
+          ],
+          "queue_wait_seconds": 3.460000152699649e-05,
+          "model_seconds": 0.01142509999772301,
+          "beam_seconds": 0.0426313999996637,
+          "processing_seconds": 0.0544134000010672,
+          "mode": "replay",
+          "model_identity": "b27df1aaaad61d6a5a05a5bc325c2ae68b8f1db009cc95e549b8f9323e315ced",
+          "input_samples": 1280,
+          "buffered_samples": 880,
+          "server_event_ns": 19094078000000,
+          "client_received_seconds": 1.3440000000009604
+        },
+        {
+          "type": "ack",
+          "seq": 9,
+          "next_seq": 10,
+          "next_sample": 1280,
+          "preprocessing_seconds": 0.0006394000010914169,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 1.3440000000009604
+        },
+        {
+          "type": "ack",
+          "seq": 10,
+          "next_seq": 11,
+          "next_sample": 1408,
+          "preprocessing_seconds": 0.0006293000005825888,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 1.4059999999990396
+        },
+        {
+          "schema": 1,
+          "type": "partial",
+          "session": "7a71d7895c0b4a65b770b64324556975",
+          "phrase_id": 0,
+          "revision": 6,
+          "text": "AT THE WINDOW",
+          "stable_words": 2,
+          "reason": "manual",
+          "abstained": false,
+          "speakable": false,
+          "confidence": 0.9933890700340271,
+          "confidence_kind": "uncalibrated_active_phone_mean",
+          "phone_ids": [
+            1,
+            30,
+            39,
+            9,
+            2,
+            39,
+            35,
+            16,
+            22,
+            8,
+            24,
+            39
+          ],
+          "queue_wait_seconds": 3.460000152699649e-05,
+          "model_seconds": 0.011414399999921443,
+          "beam_seconds": 0.0550504999991972,
+          "processing_seconds": 0.06703490000290913,
+          "mode": "replay",
+          "model_identity": "b27df1aaaad61d6a5a05a5bc325c2ae68b8f1db009cc95e549b8f9323e315ced",
+          "input_samples": 1536,
+          "buffered_samples": 1056,
+          "server_event_ns": 19094359000000,
+          "client_received_seconds": 1.625
+        },
+        {
+          "type": "ack",
+          "seq": 11,
+          "next_seq": 12,
+          "next_sample": 1536,
+          "preprocessing_seconds": 0.000741700001526624,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 1.625
+        },
+        {
+          "type": "ack",
+          "seq": 12,
+          "next_seq": 13,
+          "next_sample": 1664,
+          "preprocessing_seconds": 0.0005924999968556222,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 1.6719999999986612
+        },
+        {
+          "schema": 1,
+          "type": "partial",
+          "session": "7a71d7895c0b4a65b770b64324556975",
+          "phrase_id": 0,
+          "revision": 7,
+          "text": "AT THE WINDOW",
+          "stable_words": 3,
+          "reason": "manual",
+          "abstained": false,
+          "speakable": false,
+          "confidence": 0.9936984181404114,
+          "confidence_kind": "uncalibrated_active_phone_mean",
+          "phone_ids": [
+            1,
+            30,
+            39,
+            9,
+            2,
+            39,
+            35,
+            16,
+            22,
+            8,
+            24,
+            39
+          ],
+          "queue_wait_seconds": 3.6699999327538535e-05,
+          "model_seconds": 0.011661199998343363,
+          "beam_seconds": 0.06402970000272035,
+          "processing_seconds": 0.07611079999696813,
+          "mode": "replay",
+          "model_identity": "b27df1aaaad61d6a5a05a5bc325c2ae68b8f1db009cc95e549b8f9323e315ced",
+          "input_samples": 1792,
+          "buffered_samples": 1232,
+          "server_event_ns": 19094625000000,
+          "client_received_seconds": 1.8909999999996217
+        },
+        {
+          "type": "ack",
+          "seq": 13,
+          "next_seq": 14,
+          "next_sample": 1792,
+          "preprocessing_seconds": 0.0006716999996569939,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 1.8909999999996217
+        },
+        {
+          "type": "ack",
+          "seq": 14,
+          "next_seq": 15,
+          "next_sample": 1920,
+          "preprocessing_seconds": 0.0006580000008398201,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 1.9369999999980791
+        },
+        {
+          "type": "ack",
+          "seq": 15,
+          "next_seq": 16,
+          "next_sample": 1932,
+          "preprocessing_seconds": 0.00048289999904227443,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 1.9369999999980791
+        },
+        {
+          "schema": 1,
+          "type": "final",
+          "session": "7a71d7895c0b4a65b770b64324556975",
+          "phrase_id": 0,
+          "revision": 8,
+          "text": "AT THE WINDOW",
+          "stable_words": 3,
+          "reason": "manual",
+          "abstained": false,
+          "speakable": true,
+          "confidence": 0.9938043355941772,
+          "confidence_kind": "uncalibrated_active_phone_mean",
+          "phone_ids": [
+            1,
+            30,
+            39,
+            9,
+            2,
+            39,
+            35,
+            16,
+            22,
+            8,
+            24,
+            39
+          ],
+          "queue_wait_seconds": 3.719999949680641e-05,
+          "model_seconds": 0.009477999999944586,
+          "beam_seconds": 0.06789879999996629,
+          "processing_seconds": 0.07780320000165375,
+          "mode": "replay",
+          "model_identity": "b27df1aaaad61d6a5a05a5bc325c2ae68b8f1db009cc95e549b8f9323e315ced",
+          "input_samples": 1932,
+          "buffered_samples": 1331,
+          "server_event_ns": 19094750000000,
+          "client_received_seconds": 2.0159999999996217
+        },
+        {
+          "type": "ack",
+          "seq": 15,
+          "next_seq": 16,
+          "next_sample": 1932,
+          "preprocessing_seconds": 0.0,
+          "signal_quality": {
+            "status": "numeric_checks_passed",
+            "flat_channels": [],
+            "physical_quality_qualified": false
+          },
+          "client_received_seconds": 2.0159999999996217
+        },
+        {
+          "schema": 1,
+          "type": "audio",
+          "session": "7a71d7895c0b4a65b770b64324556975",
+          "phrase_id": 0,
+          "revision": 8,
+          "audio_id": "75c8880fe9b848569638b6cc9ed9c7a9",
+          "engine": "windows-sapi",
+          "voice": "Microsoft David Desktop - English (United States)",
+          "engine_version": "Installed Windows SAPI; OS 10.0.19045",
+          "sample_rate": 22050,
+          "channels": 1,
+          "sample_width": 2,
+          "duration_seconds": 1.549297052154195,
+          "synthesis_seconds": 0.7825536999989708,
+          "url": "/audio/75c8880fe9b848569638b6cc9ed9c7a9",
+          "client_received_seconds": 2.811999999998079
+        }
+      ]
+    }
+  ],
+  "speaker_api_playback_requested": false,
+  "live_qualified": false,
+  "limitations": [
+    "Audio delivery is not measured physical audible onset.",
+    "Previously inspected training fixture; not development/test WER.",
+    "Fixed received-phrase window recomputation, not append-only transformer KV caching.",
+    "Per-phrase timings use client receipt clocks, not device or physical speaker onset.",
+    "Null endpoint latency means no audible manual-finalized phrase; early audio can precede the last sample."
+  ],
+  "source_recording": "D:\\BlcRepo\\OtherCode\\Generative_Neuroscience\\Dataset\\emg_data\\silent_parallel_data\\5-8_silent\\145_emg.npy"
+}

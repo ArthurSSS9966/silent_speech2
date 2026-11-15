@@ -1,0 +1,87 @@
+test_alignment_hash_changes_and_new_supervision_are_rejected (test_data_repair.DataRepairTests) ... ok
+test_causal_mask_blocks_future_keys (test_data_repair.DataRepairTests) ... ok
+test_ctc_repeats_and_blank_are_checked (test_data_repair.DataRepairTests) ... ok
+test_executable_payloads_are_rejected (test_data_repair.DataRepairTests) ... ok
+test_existing_alignment_failure_is_recorded_not_filled (test_data_repair.DataRepairTests) ... ok
+test_fully_masked_attention_fails_instead_of_nan (test_data_repair.DataRepairTests) ... ok
+test_greedy_ctc_collapse_and_error_count (test_data_repair.DataRepairTests) ... ok
+test_header_frame_prediction_matches_known_source_bundle (test_data_repair.DataRepairTests) ... ok
+test_missing_alignment_mask_is_not_known_silence (test_data_repair.DataRepairTests) ... <unknown>:414: DeprecationWarning: invalid escape sequence '\d'
+<unknown>:414: DeprecationWarning: invalid escape sequence '\d'
+ok
+test_missing_and_configured_omissions_do_not_read_audio (test_data_repair.DataRepairTests) ... ok
+test_noncontiguous_or_duplicate_mapping_rejected (test_data_repair.DataRepairTests) ... ok
+test_normalizer_numeric_roundtrip (test_data_repair.DataRepairTests) ... ok
+test_padding_mask_blocks_padded_keys (test_data_repair.DataRepairTests) ... ok
+test_safe_tensor_example_roundtrip (test_data_repair.DataRepairTests) ... D:\BlcRepo\OtherCode\Generative_Neuroscience\silent_speech2\safe_assets.py:52: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+  if value.nbytes() > 32 * 1024 * 1024:
+ok
+test_shared_prompts_are_not_independent (test_data_repair.DataRepairTests) ... ok
+test_unexplained_omission_remains_explicit (test_data_repair.DataRepairTests) ... ok
+test_asset_metadata_only (test_inference_preflight.ReadinessTests) ... ok
+test_checkpoint_directory_and_empty_config (test_inference_preflight.ReadinessTests) ... ok
+test_header_limit (test_inference_preflight.ReadinessTests) ... ok
+test_invalid_syntax (test_inference_preflight.ReadinessTests) ... ok
+test_missing_repo (test_inference_preflight.ReadinessTests) ... ok
+test_npy_bundle_and_truncated_payload (test_inference_preflight.ReadinessTests) ... ok
+test_object_array_rejected (test_inference_preflight.ReadinessTests) ... ok
+test_present_files_do_not_certify_inference (test_inference_preflight.ReadinessTests) ... ok
+test_source_not_executed (test_inference_preflight.ReadinessTests) ... ok
+test_bad_index (test_kenlm_adapter.KenLMAdapterTests) ... ok
+test_branch_and_repeated_transition (test_kenlm_adapter.KenLMAdapterTests) ... ok
+test_null_context_and_oov_match_direct_kenlm (test_kenlm_adapter.KenLMAdapterTests) ... ok
+test_preserve_case (test_kenlm_adapter.KenLMAdapterTests) ... ok
+test_sentence_score_matches_direct_kenlm (test_kenlm_adapter.KenLMAdapterTests) ... ok
+test_synthetic_word_and_repeated_decode (test_kenlm_adapter.KenLMAdapterTests) ... <unknown>:414: DeprecationWarning: invalid escape sequence '\d'
+ok
+test_model_constructor_and_forward_match_source (test_mona_cpu.SourceParityTests) ... D:\BlcRepo\OtherCode\Generative_Neuroscience\silent_speech2\.conda\mona_minimal\lib\site-packages\torch\nn\modules\transformer.py:385: UserWarning: enable_nested_tensor is True, but self.use_nested_tensor is False because encoder_layer was not TransformerEncoderLayer
+  warnings.warn(
+ok
+test_real_raw_preprocessing_matches_source (test_mona_cpu.SourceParityTests) ... <unknown>:414: DeprecationWarning: invalid escape sequence '\d'
+ok
+test_resblock_aliases_match_source (test_mona_cpu.SourceParityTests) ... ok
+test_dimensions (test_recover_mona_config.RecoverConfigTests) ... ok
+test_inconsistent_layer_rejected (test_recover_mona_config.RecoverConfigTests) ... ok
+test_missing_layer_rejected (test_recover_mona_config.RecoverConfigTests) ... ok
+test_saved_training_state_keeps_evidence_separate (test_recover_mona_config.RecoverConfigTests) ... ok
+test_source_token_order (test_recover_mona_config.RecoverConfigTests) ... <unknown>:414: DeprecationWarning: invalid escape sequence '\d'
+ok
+test_empty_final_never_waits_for_audio (test_replay.ReplayTests) ... ok
+test_invalid_replay_rejected_before_connection (test_replay.ReplayTests) ... ok
+test_multiple_finals_ack_all_audio_and_keep_phrase_timings (test_replay.ReplayTests) ... ok
+test_final_only_dedup_mute_cancel_and_overflow (test_runtime.QueueTests) ... ok
+test_audio_emg_joint_objective_masks_missing_phones (test_runtime.ResearchTests) ... ok
+test_live_activation_fails_without_real_evidence (test_runtime.ResearchTests) ... ok
+test_original_loss_formulas_execute_and_differentiate (test_runtime.ResearchTests) ... ok
+test_personal_data_and_capture_boundary_without_audio (test_runtime.ResearchTests) ... <unknown>:414: DeprecationWarning: invalid escape sequence '\d'
+D:\BlcRepo\OtherCode\Generative_Neuroscience\silent_speech2\.conda\mona_minimal\lib\site-packages\g2p_en\g2p.py:35: ResourceWarning: unclosed file <_io.BufferedReader name='D:\\BlcRepo\\OtherCode\\Generative_Neuroscience\\silent_speech2\\.conda\\mona_minimal\\lib\\site-packages\\g2p_en\\homographs.en'>
+  for line in codecs.open(f, 'r', 'utf8').read().splitlines():
+ok
+test_resume_config_contract_allows_only_runtime_and_epoch_changes (test_runtime.ResearchTests) ... ok
+test_scoring_explicit_denominators_and_empty_control (test_runtime.ResearchTests) ... ok
+test_foreign_browser_origin_rejected (test_runtime.ServiceTests) ... ok
+test_monitor_cannot_steal_writer_or_inject_samples (test_runtime.ServiceTests) ... ok
+test_schema_ack_error_reset_and_reconnect (test_runtime.ServiceTests) ... ok
+test_unacknowledged_audio_survives_disconnect (test_runtime.ServiceTests) ... ok
+test_unready_assets_never_report_ready (test_runtime.ServiceTests) ... ok
+test_chunk_boundary_invariance_all_rates (test_runtime.StreamingTests) ... ok
+test_cursor_rejects_duplicates_gaps_clock_and_nan (test_runtime.StreamingTests) ... ok
+test_invalid_causal_inputs (test_runtime.StreamingTests) ... ok
+test_model_hop_and_window_events_are_packet_invariant (test_runtime.StreamingTests) ... ok
+test_partial_final_revision_and_phrase_identity (test_runtime.StreamingTests) ... ok
+test_reset_and_no_future_dependency (test_runtime.StreamingTests) ... ok
+test_unqualified_live_and_prepared_contracts_rejected (test_runtime.StreamingTests) ... ok
+test_large_cache_mode_scan_is_bounded (test_training_data.DataReadinessTests) ... ok
+test_manifest_keeps_pair_in_same_partition_and_detects_changes (test_training_data.DataReadinessTests) ... ok
+test_mode_guard_rejects_character_cache (test_training_data.DataReadinessTests) ... ok
+test_non_speech_and_damaged_text_are_flagged (test_training_data.DataReadinessTests) ... ok
+test_overrides_and_legacy_data_dir (test_training_data.DataReadinessTests) ... ok
+test_paths_do_not_depend_on_cwd (test_training_data.DataReadinessTests) ... ok
+test_pickle_reducer_is_never_executed (test_training_data.DataReadinessTests) ... ok
+test_split_overlap_and_duplicates_are_rejected (test_training_data.DataReadinessTests) ... ok
+test_unknown_and_malformed_modes_fail_closed (test_training_data.DataReadinessTests) ... ok
+
+----------------------------------------------------------------------
+Ran 70 tests in 10.682s
+
+OK

@@ -31,13 +31,13 @@ from data_utils import (
 from torch.utils.data import DataLoader
 
 from dataloaders import cache_dataset
+from runtime_paths import resolve_paths
+from cache_contract import require_cache_mode
+from pathlib import Path
 
-# Set os.environ["DATA"] to this path this envir is not defined:
-if "DATA_DIR" not in os.environ:
-    os.environ["DATA_DIR"] = "dataFolder"
-
-DATA_FOLDER = os.environ["DATA_DIR"]
-project_folder = os.getcwd()
+_paths = resolve_paths()
+DATA_FOLDER = str(_paths.emg_root)
+project_folder = str(_paths.repo)
 
 REMOVE_CHANNELS = []
 SILENT_DATA_DIRECTORIES = [f"{DATA_FOLDER}/emg_data/silent_parallel_data"]
@@ -45,8 +45,8 @@ SILENT_DATA_DIRECTORIES = [f"{DATA_FOLDER}/emg_data/silent_parallel_data"]
 # this is for convenience in the dataloader
 VOICED_DATA_DIRECTORIES = [f"{DATA_FOLDER}/emg_data/nonparallel_data"]
 PARALLEL_DATA_DIRECTORIES = [f"{DATA_FOLDER}/emg_data/voiced_parallel_data"]
-TESTSET_FILE = f"{project_folder}/testset_largedev.json"
-TEXT_ALIGN_DIRECTORY = f"{DATA_FOLDER}/text_alignments"
+TESTSET_FILE = str(_paths.split)
+TEXT_ALIGN_DIRECTORY = str(_paths.alignments)
 
 
 def remove_drift(signal, fs):
@@ -86,17 +86,19 @@ def load_utterance(
     debug=False,
     text_align_directory=None,
     returnRaw=True,
+    use_neighbors=True,
+    missing_alignment="silence",
 ):
     # I'm not totally sure about the point of returnRaw, perhaps for aligning with audio..?
     index = int(index)
     raw_emg = np.load(os.path.join(base_dir, f"{index}_emg.npy"))
     before = os.path.join(base_dir, f"{index-1}_emg.npy")
     after = os.path.join(base_dir, f"{index+1}_emg.npy")
-    if os.path.exists(before):
+    if use_neighbors and os.path.exists(before):
         raw_emg_before = np.load(before)
     else:
         raw_emg_before = np.zeros([0, raw_emg.shape[1]])
-    if os.path.exists(after):
+    if use_neighbors and os.path.exists(after):
         raw_emg_after = np.load(after)
     else:
         raw_emg_after = np.zeros([0, raw_emg.shape[1]])
@@ -141,10 +143,16 @@ def load_utterance(
     tg_fname = f"{text_align_directory}/{sess}/{sess}_{index}_audio.TextGrid"
     if os.path.exists(tg_fname):
         phonemes = read_phonemes(tg_fname, mfccs.shape[0])
-    else:
+    elif missing_alignment == "error":
+        raise FileNotFoundError(tg_fname)
+    elif missing_alignment == "mask":
+        phonemes = np.full(mfccs.shape[0], -1, dtype=np.int64)
+    elif missing_alignment == "silence":
         phonemes = np.zeros(mfccs.shape[0], dtype=np.int64) + phoneme_inventory.index(
             "sil"
         )
+    else:
+        raise ValueError(f"Unknown missing alignment policy: {missing_alignment}")
 
     return (
         mfccs,
@@ -771,6 +779,10 @@ class EMGDataModule(pl.LightningDataModule):
         pin_memory=True,
     ) -> None:
         super().__init__()
+        for split_name in ("train", "val", "test"):
+            require_cache_mode(
+                Path(base_dir) / f"2024-01-20a_emg_{split_name}.pkl", togglePhones
+            )
         self.train = cache_dataset(
             os.path.join(base_dir, "2024-01-20a_emg_train.pkl"), EMGDataset
         )(

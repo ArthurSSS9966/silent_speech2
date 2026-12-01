@@ -1,0 +1,20 @@
+{
+  "seed": 20261023,
+  "calibration_fraction": 0.4,
+  "confirmation_warning": "Repeated internal development confirmation, not an independent test; this session and the105-example slice were already used in earlier diagnostics. Final test remains locked.",
+  "minimum_calibration_per_improvement": 0.02,
+  "minimum_confirmation_per_improvement": 0.02,
+  "bootstrap_replicates": 2000,
+  "finetune_steps": 5000,
+  "finetune_learning_rate": 0.00001,
+  "finetune_warmup_steps": 50,
+  "training_cohort": {"silent": 256, "voiced": 256},
+  "finetune_arms": ["no_augmentation", "time_shift"],
+  "maximum_raw_shift_samples": 7,
+  "channel_gain_range": [0.7, 1.4],
+  "batch_size": 2,
+  "window_samples": 8192,
+  "reason_for_extension": "The1000-update time-shift arm shows a small calibration benefit but fails the unchanged2pp confirmation gate. Preserve that failed result. Test a longer matched budget without relaxing thresholds or launching full training. Gain augmentation and label-free gain correction lack supporting evidence and are not extended.",
+  "full_training_authorized": false,
+  "test_access": false
+}

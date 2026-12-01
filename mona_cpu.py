@@ -14,21 +14,36 @@ import torchaudio
 from transformer import TransformerEncoderLayer
 
 
+class ChannelLayerNorm(nn.LayerNorm):
+    """Normalize channels per time step, independent of batch size and padding."""
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return super().forward(x.transpose(1, 2)).transpose(1, 2)
+
+
+def channel_normalizer(channels: int, kind: str, affine: bool = True) -> nn.Module:
+    if kind == "batch":
+        return nn.BatchNorm1d(channels, affine=affine)
+    if kind == "layer":
+        return ChannelLayerNorm(channels, elementwise_affine=affine)
+    raise ValueError(f"Unknown frontend normalization: {kind}")
+
+
 class ResBlock(nn.Module):
     """Preserve the original parameter aliases for strict checkpoint loading."""
 
     def __init__(self, num_ins: int, num_outs: int, stride: int = 1,
-                 beta: float = 1.0) -> None:
+                 beta: float = 1.0, normalization: str = "batch") -> None:
         super().__init__()
         self.conv1 = nn.Conv1d(num_ins, num_outs, 3, padding=1, stride=stride)
-        self.norm1 = nn.BatchNorm1d(num_outs)
+        self.norm1 = channel_normalizer(num_outs, normalization)
         self.conv2 = nn.Conv1d(num_outs, num_outs, 3, padding=1)
-        self.norm2 = nn.BatchNorm1d(num_outs)
+        self.norm2 = channel_normalizer(num_outs, normalization)
         self.act = nn.GELU()
         self.beta = beta
         if stride != 1 or num_ins != num_outs:
             self.residual_path = nn.Conv1d(num_ins, num_outs, 1, stride=stride)
-            self.res_norm = nn.BatchNorm1d(num_outs)
+            self.res_norm = channel_normalizer(num_outs, normalization)
             self.skip = nn.Sequential(self.residual_path, self.res_norm)
         else:
             self.skip = nn.Identity()
@@ -44,22 +59,26 @@ class MONACPU(nn.Module):
     def __init__(self, config: dict[str, Any], beta: float = 2 ** -0.5) -> None:
         super().__init__()
         d = config['d_model']
+        normalization = config.get('frontend_norm', 'batch')
         self.emg_conv_blocks = nn.Sequential(
-            ResBlock(config['input_channels'], d, 2, beta),
-            ResBlock(d, d, 2, beta ** 2), ResBlock(d, d, 2, beta ** 3))
+            ResBlock(config['input_channels'], d, 2, beta, normalization),
+            ResBlock(d, d, 2, beta ** 2, normalization), ResBlock(d, d, 2, beta ** 3, normalization))
         self.audio_conv_blocks = nn.Sequential(
-            ResBlock(80, d, beta=beta), ResBlock(d, d, beta=beta ** 2),
-            ResBlock(d, d, beta=beta ** 3))
+            ResBlock(80, d, beta=beta, normalization=normalization),
+            ResBlock(d, d, beta=beta ** 2, normalization=normalization),
+            ResBlock(d, d, beta=beta ** 3, normalization=normalization))
         self.emg_latent_linear = nn.Linear(d, d)
-        self.emg_latent_norm = nn.BatchNorm1d(d, affine=config['latent_affine'])
+        self.emg_latent_norm = channel_normalizer(d, normalization, config['latent_affine'])
         self.audio_latent_linear = nn.Linear(d, d)
-        self.audio_latent_norm = nn.BatchNorm1d(d, affine=config['latent_affine'])
+        self.audio_latent_norm = channel_normalizer(d, normalization, config['latent_affine'])
         layer = TransformerEncoderLayer(
             d, config['num_heads'], dim_feedforward=config['d_inner'], dropout=0.2,
             relative_positional=True,
-            relative_positional_distance=config['relative_positional_distance'])
+            relative_positional_distance=config['relative_positional_distance'],
+            norm_first=config.get('norm_first', False))
         self.transformer = nn.TransformerEncoder(
-            layer, config['attn_layers'], enable_nested_tensor=False)
+            layer, config['attn_layers'], enable_nested_tensor=False,
+            norm=nn.LayerNorm(d) if config.get('norm_first', False) else None)
         self.w_out = nn.Linear(d, config['num_outs'])
 
     def forward(self, x: torch.Tensor, input_lengths: torch.Tensor | None = None) -> torch.Tensor:

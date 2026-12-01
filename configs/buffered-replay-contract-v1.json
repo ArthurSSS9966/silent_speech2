@@ -1,0 +1,10 @@
+{
+  "sample_rate": 1000.0,
+  "channels": ["emg_0", "emg_1", "emg_2", "emg_3", "emg_4", "emg_5", "emg_6", "emg_7"],
+  "units": "dataset_native",
+  "scale_to_training": 1.0,
+  "mode": "replay",
+  "preprocessing": "buffered-offline-v1",
+  "device_qualified": false,
+  "max_packet_samples": 500
+}

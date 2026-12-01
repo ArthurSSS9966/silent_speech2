@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "seed": 20261111,
+  "cache": "prepared/paper-diagnostics-20261026-v2",
+  "cache_protocol": "configs/paper-diagnostics-v1.json",
+  "baseline": "prepared/paper-decoder-diagnostics-20261026-v1/baseline-rows.json",
+  "beams": [150, 5000],
+  "nbest": 50,
+  "lm_weight": 2.0,
+  "word_score": 0.0,
+  "mbr_temperatures": [0.5, 1.0, 2.0, 4.0],
+  "minimum_wer_improvement": 0.02,
+  "bootstrap_replicates": 2000,
+  "expected_splits": {"calibration": 70, "confirmation": 105, "additional": 30},
+  "torch_threads": 2,
+  "test_access": false,
+  "training_allowed": false,
+  "automatic_promotion": false,
+  "scope": "CPU-only frozen-emission search and MBR experiment. Select only on calibration70, freeze before confirmation105; additional30 is descriptive only. Reused development is not independent test. Oracle uses reference text and is diagnostic only. No neural-model or frontend change, no cloud LM."
+}

@@ -15,6 +15,7 @@ button{font:inherit;cursor:pointer;background:transparent;color:var(--ink);borde
 button:focus-visible,a:focus-visible{outline:3px solid #b78a36;outline-offset:3px}.controls{display:flex;gap:8px;flex-wrap:wrap}.stack{display:grid;gap:10px}.status{border-top:1px solid var(--line);padding:12px 0;font-size:13px}.status strong{display:block;font-weight:600}.note{color:var(--muted);font-size:12px}.warning{background:#eee5d1;padding:14px 18px;border:1px solid #d9caaa;font-size:13px;margin-bottom:28px}
 .transcript{min-height:160px;border-bottom:1px solid var(--line);padding:24px 0}.partial{font-family:Georgia,serif;font-size:clamp(26px,3.5vw,42px);line-height:1.3;margin:12px 0;color:var(--muted);overflow-wrap:anywhere}.final{font-family:Georgia,serif;font-size:24px;margin:14px 0;overflow-wrap:anywhere}.signal{margin:28px 0}canvas{display:block;width:100%;height:170px;background:var(--surface);border:1px solid var(--line)}.signalhead{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}.trace{max-height:180px;overflow:auto;font-size:12px;border-top:1px solid var(--line);padding-top:12px}.trace p{margin:4px 0}footer{font-size:11px;color:var(--muted);padding-top:24px}#error{color:var(--error);overflow-wrap:anywhere}#audioState{min-height:32px}.fade{animation:enter .45s ease-out}@keyframes enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@media(max-width:800px){main{grid-template-columns:1fr;gap:24px}aside{border-right:0;border-bottom:1px solid var(--line);padding:0 0 20px}.stack{display:flex;flex-wrap:wrap}.status{display:inline-block;min-width:45%}header{gap:12px;flex-wrap:wrap}.warning{margin-bottom:18px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<style>#finals{max-height:220px;overflow-y:auto;scrollbar-gutter:stable}</style>
 </head>
 <body>
 <header><div><span class="brand">MONA</span> <span class="eyebrow">/ Research Console</span></div><span class="tag" id="mode">No input connected</span></header>
@@ -30,11 +31,25 @@ button:focus-visible,a:focus-visible{outline:3px solid #b78a36;outline-offset:3p
 const $=id=>document.getElementById(id);let socket=null,session=null,cursor=0,seq=0,stopped=false,muted=false,events=[],ackWait=null,startWait=null,playing=null,lastAudio=null,audioQueue=[],seenAudio=new Set(),plotSamples=[];
 function log(event){if(event.type==='audio'&&socket&&socket.readyState===1)send({type:'audio_ack',session:event.session,phrase_id:event.phrase_id});events.push({...event,client_ms:performance.now()});if(events.length>2000)events.shift();const p=document.createElement('p');p.textContent=`${event.type}: ${event.message||event.text||event.action||event.mode||''}`;$('trace').prepend(p);while($('trace').children.length>100)$('trace').lastChild.remove()}
 function draw(samples){plotSamples=plotSamples.concat(samples).slice(-500);const c=$('plot'),d=window.devicePixelRatio||1;c.width=c.clientWidth*d;c.height=170*d;const ctx=c.getContext('2d');ctx.scale(d,d);const w=c.clientWidth,h=170;ctx.clearRect(0,0,w,h);ctx.strokeStyle='#d9ddcf';ctx.lineWidth=1;for(let j=0;j<8;j++){let y=(j+.5)*h/8;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}const scale=Math.max(.001,...plotSamples.flat().map(Math.abs));ctx.strokeStyle='#456335';for(let j=0;j<8;j++){ctx.beginPath();plotSamples.forEach((s,i)=>{const x=i*w/Math.max(1,plotSamples.length-1),y=(j+.5)*h/8-s[j]/scale*9;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke()}}
-async function playNext(){if(playing||muted||!audioQueue.length)return;const event=audioQueue.shift();lastAudio=event;$('retry').disabled=false;playing=new Audio(event.url);$('audioState').textContent=`Playing phrase ${event.phrase_id+1}`;playing.onended=()=>{playing=null;$('audioState').textContent='Speech finished.';playNext()};playing.onerror=()=>{playing=null;$('audioState').textContent='Audio unavailable; use Play again or inspect the trace.'};try{await playing.play();log({type:'playback-requested',phrase_id:event.phrase_id})}catch(e){playing=null;$('audioState').textContent='Browser blocked playback. Press Play again.'}}
-function cancelAudio(){audioQueue=[];if(playing){playing.pause();playing.currentTime=0;playing=null}$('audioState').textContent='Speech cancelled.'}
+async function playNext(){
+  if(playing||muted||!audioQueue.length)return;
+  const event=audioQueue.shift();lastAudio=event;$('retry').disabled=false;
+  const player=new Audio(event.url);playing=player;
+  $('audioState').textContent=`Playing phrase ${event.phrase_id+1}`;
+  player.onended=()=>{if(playing!==player)return;playing=null;$('audioState').textContent='Speech finished.';playNext()};
+  player.onerror=()=>{if(playing!==player)return;playing=null;$('audioState').textContent='Audio unavailable; use Play again or inspect the trace.'};
+  try{await player.play();if(playing===player)log({type:'playback-requested',phrase_id:event.phrase_id})}
+  catch(e){if(playing!==player)return;playing=null;$('audioState').textContent='Browser blocked playback. Press Play again.'}
+}
+function cancelAudio(reason={reason:'cancelled'}){
+  audioQueue=[];
+  if(playing){const old=playing;playing=null;old.onended=null;old.onerror=null;
+    window.monaPlaybackInterrupted?.(old,reason);old.pause();old.currentTime=0;}
+  $('audioState').textContent='Speech cancelled.';
+}
 function send(value){if(!socket||socket.readyState!==1)throw Error('Not connected');socket.send(JSON.stringify(value))}
 function pending(type){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error(`${type} timed out`)),30000);const done=v=>{clearTimeout(timer);resolve(v)};if(type==='ack')ackWait=done;else startWait=done})}
-async function connect(){if(socket&&socket.readyState===1)return;socket=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws`);await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=()=>reject(Error('Connection failed'))});socket.onclose=()=>{$('service').textContent='Disconnected';stopped=true;log({type:'disconnected'})};socket.onmessage=message=>{const e=JSON.parse(message.data);log(e);if(e.type==='error'){$('error').textContent=e.message;stopped=true}if(e.type==='started'){session=e.session;seq=e.next_seq;cursor=e.next_sample;$('mode').textContent=e.contract.mode.toUpperCase();$('clock').textContent=`${e.contract.sample_rate} samples/s`;if(startWait){startWait(e);startWait=null}}if(e.type==='ack'){seq=e.next_seq;cursor=e.next_sample;if(ackWait){ackWait(e);ackWait=null}}if(e.type==='partial')$('partial').textContent=e.text||'No confident text yet.';if(e.type==='final'){$('partial').textContent='Phrase finalized.';const p=document.createElement('p');p.className='final';p.textContent=e.text||'[abstained]';$('finals').append(p);while($('finals').children.length>100)$('finals').firstChild.remove()}if(e.type==='audio'){const key=`${e.session}:${e.phrase_id}`;if(!seenAudio.has(key)){seenAudio.add(key);if(seenAudio.size>4096)seenAudio.delete(seenAudio.values().next().value);if(!muted){audioQueue.push(e);if(audioQueue.length>8){audioQueue.shift();$('error').textContent='Playback backlog overflow; oldest pending speech dropped.'}playNext()}}}};if(session){const p=pending('start');send(monitoring?{type:'watch',session}:{type:'start',resume_session:session});await p}$('service').textContent='Connected'}
+async function connect(){if(socket&&socket.readyState===1)return;socket=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws`);await new Promise((resolve,reject)=>{socket.onopen=resolve;socket.onerror=()=>reject(Error('Connection failed'))});socket.onclose=()=>{$('service').textContent='Disconnected';stopped=true;log({type:'disconnected'})};socket.onmessage=message=>{const e=JSON.parse(message.data);log(e);if(window.monaSpeechPolicy&&!window.monaSpeechPolicy.handle(e))return;if(e.type==='error'){$('error').textContent=e.message;stopped=true}if(e.type==='started'){session=e.session;seq=e.next_seq;cursor=e.next_sample;$('mode').textContent=e.contract.mode.toUpperCase();$('clock').textContent=`${e.contract.sample_rate} samples/s`;if(startWait){startWait(e);startWait=null}}if(e.type==='ack'){seq=e.next_seq;cursor=e.next_sample;if(ackWait){ackWait(e);ackWait=null}}if(e.type==='partial')$('partial').textContent=e.text||'No confident text yet.';if(e.type==='final'){$('partial').textContent='Phrase finalized.';const p=document.createElement('p');p.className='final';p.textContent=e.text||'[abstained]';$('finals').append(p);while($('finals').children.length>100)$('finals').firstChild.remove()}if(e.type==='audio'){const key=`${e.session}:${e.phrase_id}`;if(!seenAudio.has(key)){seenAudio.add(key);if(seenAudio.size>4096)seenAudio.delete(seenAudio.values().next().value);if(!muted){audioQueue.push(e);if(audioQueue.length>8){audioQueue.shift();$('error').textContent='Playback backlog overflow; oldest pending speech dropped.'}playNext()}}}};if(session){const p=pending('start');send(monitoring?{type:'watch',session}:{type:'start',resume_session:session});await p}$('service').textContent='Connected'}
 async function replay() {
   try {
     await connect();
@@ -47,8 +62,11 @@ async function replay() {
     stopped = false; $('error').textContent = '';
     $('replay').disabled = true; $('finish').disabled = true; $('stop').disabled = false;
     const started = performance.now();
-    for (let i = 0; i < fixture.samples.length && !stopped; i += 128) {
-      const chunk = fixture.samples.slice(i, i + 128);
+    const packetSize = fixture.packet_samples ?? 128;
+    if (!Number.isInteger(packetSize) || packetSize < 1 || packetSize > 500) throw Error('Invalid replay packet size');
+    window.monaTelemetry?.({type:'replay-start',time_ms:started,samples:fixture.samples.length,rate:fixture.contract.sample_rate});
+    for (let i = 0; i < fixture.samples.length && !stopped; i += packetSize) {
+      const chunk = fixture.samples.slice(i, i + packetSize);
       // Deliver after the packet's last simulated acquisition sample, not before it.
       const due = started + (i + chunk.length - 1) / fixture.contract.sample_rate * 1000;
       const delay = due - performance.now();
@@ -78,7 +96,7 @@ $('retry').onclick=()=>{
   if(lastAudio&&audioQueue.length<8){audioQueue.push(lastAudio);playNext()}
 };
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify(events,null,2)],{type:'application/json'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='mona-session-events.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-fetch('/health').then(r=>r.json()).then(h=>{$('service').textContent=h.software_ready?'Software ready':'Not ready';$('identity').textContent=(h.model_identity||'').slice(0,16)||'Unavailable';$('preprocessing').textContent=h.preprocessing||'Unavailable';$('qualification').textContent=`${h.qualification||h.error||'Unavailable'} / Live ready: ${h.live_ready}. Replay is not live acquisition.`;$('replay').disabled=!h.software_ready}).catch(e=>$('error').textContent=e.message);draw([]);
+    fetch('/health').then(r=>r.json()).then(h=>{$('service').textContent=h.software_ready?'Software ready':'Not ready';$('identity').textContent=(h.model_identity||'').slice(0,16)||'Unavailable';$('preprocessing').textContent=h.input_preprocessing||h.preprocessing||'Unavailable';const delay=h.frontend?` Frontend wait up to ${h.frontend.maximum_frontend_delay_seconds}s, excluding inference and audio.`:'';$('qualification').textContent=`${h.qualification||h.error||'Unavailable'} / Live ready: ${h.live_ready}. Replay is not live acquisition.${delay}`;$('replay').disabled=!h.software_ready}).catch(e=>$('error').textContent=e.message);draw([]);
 </script>
 <script>
 // A vendor/LSL adapter owns acquisition; the browser can monitor and finalize.
@@ -137,4 +155,11 @@ $('retry').onclick = () => {
   if (muted) { $('error').textContent = 'Unmute before replaying speech.'; return; }
   if (lastAudio) { audioQueue.push(lastAudio); playNext(); }
 };
+</script>
+<script>
+if (typeof MutationObserver !== 'undefined') {
+  const finalList = document.getElementById('finals');
+  new MutationObserver(() => { finalList.scrollTop = finalList.scrollHeight; })
+    .observe(finalList, {childList:true});
+}
 </script></body></html>

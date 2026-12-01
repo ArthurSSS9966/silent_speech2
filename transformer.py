@@ -25,7 +25,7 @@ class TransformerEncoderLayer(nn.Module):
     """
 
     def __init__(self, d_model, nhead, dim_feedforward=2048, dropout=0.1, relative_positional=True, relative_positional_distance=100,
-                 beta:float=1.):
+                 beta:float=1., norm_first: bool = False):
         super(TransformerEncoderLayer, self).__init__()
         self.self_attn = MultiHeadAttention(d_model, nhead, dropout=dropout, relative_positional=relative_positional,
                                             relative_positional_distance=relative_positional_distance)
@@ -41,6 +41,7 @@ class TransformerEncoderLayer(nn.Module):
         # tyler added beta for resnet moment control
         # https://iclr-blog-track.github.io/2022/03/25/unnormalized-resnets/#moment-control
         self.beta = beta
+        self.norm_first = norm_first
         self.activation = nn.ReLU() #TODO: Use GELU
         self.batch_first = False  # Added because to fit the nn.TransformerEncoderLayer type check
 
@@ -58,6 +59,14 @@ class TransformerEncoderLayer(nn.Module):
         if is_causal and src_mask is None:
             src_mask = torch.ones(src.size(0), src.size(0), dtype=torch.bool,
                                   device=src.device).triu(1)
+        if self.norm_first:
+            src = src + self.dropout1(self.self_attn(
+                self.norm1(src), key_padding_mask=src_key_padding_mask,
+                attn_mask=src_mask)) * self.beta
+            normalized = self.norm2(src)
+            src = src + self.dropout2(self.linear2(
+                self.dropout(self.activation(self.linear1(normalized))))) * self.beta
+            return src
         src2 = self.self_attn(src, key_padding_mask=src_key_padding_mask, attn_mask=src_mask)
         src = src + self.dropout1(src2) * self.beta
         src = self.norm1(src)

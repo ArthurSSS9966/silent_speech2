@@ -1,0 +1,5 @@
+# Optional CPU-only research diagnostics; do not install into an active training environment.
+-r requirements-data-repair.txt
+rapidfuzz==3.14.5
+transformers==4.49.0
+tokenizers==0.21.0

@@ -1,0 +1,22 @@
+{
+  "seed": 20261023,
+  "calibration_fraction": 0.4,
+  "confirmation_warning": "Internal development confirmation only; this development session was already reused for prior checkpoint selection. Final test remains locked.",
+  "blank_penalties": [0.0, 0.25, 0.5, 0.75, 1.0, 1.5],
+  "decoder_modes": ["greedy", "ctc_logadd"],
+  "beam_size": 50,
+  "minimum_calibration_per_improvement": 0.02,
+  "minimum_confirmation_per_improvement": 0.02,
+  "bootstrap_replicates": 2000,
+  "finetune_steps": 1000,
+  "finetune_learning_rate": 0.00001,
+  "finetune_warmup_steps": 50,
+  "training_cohort": {"silent": 256, "voiced": 256},
+  "finetune_arms": ["no_augmentation", "time_shift", "time_shift_channel_gain"],
+  "maximum_raw_shift_samples": 7,
+  "channel_gain_range": [0.7, 1.4],
+  "batch_size": 2,
+  "window_samples": 8192,
+  "full_training_authorized": false,
+  "test_access": false
+}

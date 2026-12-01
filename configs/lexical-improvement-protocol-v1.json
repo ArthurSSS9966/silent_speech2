@@ -1,0 +1,13 @@
+{
+  "seed": 20261023,
+  "calibration_fraction": 0.4,
+  "beam_size": 50,
+  "lm_weights": [0.0, 0.5, 1.0, 2.0],
+  "word_scores": [-1.0, 0.0, 1.0],
+  "default_lm_weight": 2.0,
+  "default_word_score": 0.0,
+  "minimum_confirmation_per_improvement": 0.02,
+  "bootstrap_replicates": 2000,
+  "test_access": false,
+  "scope": "Internal repeatedly used development confirmation, not final test. Acoustic greedy PER and native lexical-path PER are separate metrics. References stay unchanged. Native lexical phone paths retain their boundary tokens."
+}

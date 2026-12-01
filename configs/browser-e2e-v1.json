@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "candidate": "prepared/latency-paced-20261026-v1/release/bundle.json",
+  "paced_result": "prepared/latency-paced-20261026-v1/report.json",
+  "output": "prepared/browser-e2e-20261026-v1",
+  "host": "127.0.0.1",
+  "port": 8786,
+  "records": 20,
+  "packet_samples": 50,
+  "partial_p95_seconds": 0.5,
+  "final_p95_seconds": 1.5,
+  "audio_output_p95_seconds": 2.5,
+  "anchor": "Logical last EMG sample, not inferred physiological articulation end",
+  "audio_anchor": "First nonzero rendered PCM frame mapped to the browser output-device clock; not microphone or acoustic measurement",
+  "selection": "Exactly the same20duration-stratified development IDs as the passed direct-runtime replay; no text/error-based selection",
+  "test_access": false,
+  "training_allowed": false,
+  "automatic_replacement": false
+}

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "baseline_cache": "prepared/paper-diagnostics-20261026-v2",
+  "diagnostics_protocol": "configs/paper-diagnostics-v1.json",
+  "buffered_baseline": "prepared/frontend-decoding-20261026-v1/buffered_raw-rows.json",
+  "buffered_report": "prepared/frontend-decoding-20261026-v1/report.json",
+  "frontends": [
+    {"core_samples": 50, "left_samples": 2000, "right_samples": 100, "initial_crop": 8},
+    {"core_samples": 50, "left_samples": 2000, "right_samples": 200, "initial_crop": 8},
+    {"core_samples": 50, "left_samples": 2000, "right_samples": 300, "initial_crop": 8},
+    {"core_samples": 50, "left_samples": 2000, "right_samples": 400, "initial_crop": 8}
+  ],
+  "beams": [50, 25, 10],
+  "maximum_per_degradation": 0.02,
+  "maximum_wer_degradation": 0.02,
+  "confirmation_wer_interval_upper": 0.02,
+  "hop_samples": 128,
+  "packet_samples": 50,
+  "partial_lag_p95_seconds": 0.5,
+  "final_p95_seconds": 1.5,
+  "compute_rtf": 0.8,
+  "seed": 20261026,
+  "test_access": false,
+  "training_allowed": false,
+  "selection": "At most four fixed frontends on70cal only. Skip lexical scoring when PER fails. For each eligible frontend test fixed beams50,25,10. Choose the shortest frontend then smallest beam satisfying PER/WER limits. Confirm exact choice once on105reusedconfirmation. Extra30 descriptive only. No fallback after confirmation failure."
+}

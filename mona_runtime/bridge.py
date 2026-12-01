@@ -10,7 +10,8 @@ from urllib.parse import urlparse
 import numpy as np
 from websockets.asyncio.client import connect
 
-from mona_runtime.stream import InputContract, PacketCursor
+from mona_runtime.input_contract import InputContract
+from mona_runtime.stream import PacketCursor
 
 
 async def bridge(contract: InputContract, source: object, url: str, log_path: Path,

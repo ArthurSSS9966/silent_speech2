@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import time
+from typing import Callable
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
@@ -15,12 +16,14 @@ import torch
 import numpy as np
 
 from mona_runtime.engine import InferenceEngine, StreamSession
-from mona_runtime.stream import InputContract
+from mona_runtime.input_contract import InputContract
 from mona_runtime.tts import LocalTTS, SpeechQueue
 
 
 def create_app(bundle_path: Path | None = None, audio_dir: Path | None = None,
-               engine_override: object | None = None) -> FastAPI:
+               engine_override: object | None = None,
+               tts_factory: Callable[[Path], object] | None = None,
+               latest_speech_only: bool = False) -> FastAPI:
     audio_dir = (audio_dir or Path(os.environ.get("MONA_AUDIO_DIR", "prepared/audio"))).resolve()
     sessions: dict[str, dict] = {}
 
@@ -28,12 +31,13 @@ def create_app(bundle_path: Path | None = None, audio_dir: Path | None = None,
     async def lifespan(app: FastAPI):
         torch.set_num_threads(int(os.environ.get("MONA_THREADS", "4")))
         app.state.engine = engine_override
+        app.state.tts = None
         app.state.failure = None
         try:
             if app.state.engine is None:
                 path = bundle_path or Path(os.environ.get("MONA_BUNDLE", "prepared/release-raw-diagnostic-v2/bundle.json"))
                 app.state.engine = await asyncio.to_thread(InferenceEngine, path, os.environ.get("MONA_DEVICE", "cpu"))
-            app.state.tts = LocalTTS(audio_dir)
+            app.state.tts = await asyncio.to_thread(tts_factory or LocalTTS, audio_dir)
         except Exception as error:
             app.state.failure = f"{type(error).__name__}: {error}"
         yield
@@ -46,6 +50,9 @@ def create_app(bundle_path: Path | None = None, audio_dir: Path | None = None,
             except asyncio.CancelledError:
                 pass
         sessions.clear()
+        close = getattr(app.state.tts, "close", None)
+        if close is not None:
+            await asyncio.to_thread(close)
 
     app = FastAPI(title="MONA Local Research Console", lifespan=lifespan)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
@@ -194,11 +201,13 @@ def create_app(bundle_path: Path | None = None, audio_dir: Path | None = None,
                         if watch_only and kind == "samples":
                             raise ValueError("A monitoring client cannot inject acquisition samples")
                         session = record["session"]
-                        events = await asyncio.to_thread(session.feed, message) if kind == "samples" else [
-                            await asyncio.to_thread(session.finalize)]
+                        events = await asyncio.to_thread(session.feed, message) if kind == "samples" else (
+                            await asyncio.to_thread(session.finalize_events))
                         for event in events:
                             await broadcast(record, event)
                             try:
+                                if latest_speech_only and event.get("speakable"):
+                                    record["speech"].cancel()
                                 record["speech"].submit(event)
                             except asyncio.QueueFull:
                                 await send({"type": "error", "stage": "tts", "message": "Speech queue full; phrase not queued"})
@@ -209,7 +218,7 @@ def create_app(bundle_path: Path | None = None, audio_dir: Path | None = None,
                                 "signal_quality": session.signal_quality, "input_samples": session.cursor.sample}, watchers_only=True)
                         await send({"type": "ack", "seq": session.cursor.sequence - 1,
                                     "next_seq": session.cursor.sequence, "next_sample": session.cursor.sample,
-                                    "preprocessing_seconds": session.last_preprocessing_seconds if kind == "samples" else 0.0,
+                                    "preprocessing_seconds": session.last_preprocessing_seconds,
                                     "signal_quality": session.signal_quality})
                     elif kind in {"cancel", "mute"}:
                         record["speech"].cancel()

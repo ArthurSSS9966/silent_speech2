@@ -4,17 +4,16 @@ import sys
 import numpy as np
 import logging
 import torch
+from runtime_paths import resolve_paths
+from cache_contract import require_cache_mode
 
 # horrible hack to get around this repo not being a proper python package
-SCRIPT_DIR = os.getcwd()
+_paths = resolve_paths()
+SCRIPT_DIR = str(_paths.repo)
 sys.path.append(SCRIPT_DIR)
-# on my local machine
-scratch_directory = "D:\\BlcRepo\\OtherCode\\Generative_Neuroscience\\silent_speech\\scratch"
-lm_directory = "D:\\BlcRepo\\OtherCode\\Generative_Neuroscience\\silent_speech"
-
-# Set the local data directory environment variable
-os.environ["DATA_DIR"] = "D:/Blcdata/hf_cache"
-librispeech_directory = os.environ["DATA_DIR"]
+scratch_directory = str(_paths.cache_dir)
+lm_directory = str(_paths.lm_dir)
+librispeech_directory = str(_paths.librispeech_root)
 
 from read_emg import EMGDataModule
 from architecture import MONAConfig, MONA
@@ -73,14 +72,13 @@ else:
     num_sanity_val_steps = 0  # may prevent crashing of distributed training
     logger_level = logging.WARNING
 
-
 if per_index_cache:
     cache_suffix = "_per_index"
 else:
     cache_suffix = ""
 
 data_dir = scratch_directory
-normalizers_file = os.path.join(SCRIPT_DIR, "normalizers.pkl")
+normalizers_file = str(_paths.normalizers)
 
 if __name__ == "__main__":
 
@@ -91,16 +89,22 @@ if __name__ == "__main__":
     # TODO: try 512000 and grad_accum=1 (prob OOM but might be faster!)
     # also almost def won't work for supTcon + dtw
     # max_len = 48000 # from best perf with 4 x V100
-    max_len = 48000  #
+    max_len = 256000  #
 
     togglePhones = True
+    # Check label semantics before constructing or loading any datasets.
+    for split_name in ("train", "val", "test"):
+        require_cache_mode(
+            _paths.librispeech_root / "librispeech-cache" / f"{split_name}_phoneme_cache",
+            togglePhones,
+        )
     learning_rate = 3e-4
     seqlen = 600
     white_noise_sd = 0
     constant_offset_sd = 0
     use_dtw = True
-    use_crossCon = True
-    use_supTcon = True
+    use_crossCon = False
+    use_supTcon = False
     audio_lambda = 1.0
     emg_lambda = 1.0
     weight_decay = 0.1

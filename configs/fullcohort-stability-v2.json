@@ -1,0 +1,18 @@
+{
+  "validation_epochs": 12,
+  "minimum_optimizer_steps": 20736,
+  "previous_failure_step": 18144,
+  "recent_validations": 4,
+  "maximum_recent_dev_per": 0.9,
+  "maximum_recent_empty_fraction": 0.05,
+  "maximum_recent_per_regression": 0.1,
+  "maximum_probe_training_per": 0.75,
+  "minimum_probe_nonempty": 30,
+  "minimum_probe_unique": 24,
+  "minimum_zero_input_changed": 6,
+  "minimum_zero_input_per_gap": 0.15,
+  "probe_examples": 32,
+  "probe_seed": 20261021,
+  "expected_train_examples": 5183,
+  "expected_dev_examples": 175
+}

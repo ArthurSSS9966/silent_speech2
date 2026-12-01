@@ -1,0 +1,20 @@
+:root {color-scheme:light; --ink:#192e29; --green:#11634e; --line:#a7b9a9}
+* {box-sizing:border-box}
+body {margin:0; background:linear-gradient(120deg,#edf2e7,#fcf8ed); color:var(--ink); font:17px/1.48 "Segoe UI",sans-serif}
+main {max-width:50rem; padding:2rem clamp(1rem,5vw,3.8rem) 4rem; margin:auto}
+header,.actions {display:flex; flex-wrap:wrap; gap:.6rem; align-items:center}
+header {justify-content:space-between; border-bottom:2px solid var(--green); padding-bottom:1rem; font:.82rem/1.5 Consolas,monospace}
+h1,h2 {font-family:Georgia,serif; font-weight:normal; line-height:1.1}
+h1 {font-size:clamp(2.5rem,8vw,4.5rem); max-width:12em; margin:.55em 0 .25em}
+h2 {font-size:1.6rem; margin:0 0 1rem}
+aside,small,#status {font-size:.86rem}
+aside {color:var(--green); padding:0 0 1rem}
+section {border-top:1px solid var(--line); padding:1.4rem 0}
+label,output,small {display:block}
+output {background:#fffcf4; border-left:3px solid var(--line); padding:.8rem 1rem; margin:0 0 .8rem; overflow-wrap:anywhere}
+#prompt {font:inherit; width:100%; padding:.65rem; border:1px solid var(--line); background:#fffdf7; color:var(--ink)}
+button {font:inherit; color:var(--green); background:transparent; border:1px solid currentColor; border-radius:3px; padding:.45rem .85rem; cursor:pointer}
+button:first-child {background:var(--green); color:white}
+button:disabled {opacity:.45; cursor:not-allowed}
+.actions {margin:.75rem 0}
+:focus-visible {outline:3px solid #ae5700; outline-offset:2px}

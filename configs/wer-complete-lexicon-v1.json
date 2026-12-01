@@ -1,0 +1,12 @@
+{
+  "cache": "prepared/paper-diagnostics-20261026-v2",
+  "cache_protocol": "configs/paper-diagnostics-v1.json",
+  "baseline": "prepared/paper-decoder-diagnostics-20261026-v1/baseline-rows.json",
+  "seed": 20261111,
+  "minimum_wer_improvement": 0.02,
+  "bootstrap_replicates": 2000,
+  "test_access": false,
+  "training_allowed": false,
+  "automatic_promotion": false,
+  "scope": "Single predeclared complete-trie correction, same original lexicon, native KenLM, beam150/weight2/word0. No parameters selected, no generated words, no new vocabulary. Frozen205 development including70 calibration/105 reused confirmation/30 descriptive extras; not independent test. Default runtime remains unchanged."
+}

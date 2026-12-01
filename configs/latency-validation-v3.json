@@ -1,0 +1,18 @@
+{
+  "schema": 3,
+  "baseline_cache": "prepared/paper-diagnostics-20261026-v2",
+  "diagnostics_protocol": "configs/paper-diagnostics-v1.json",
+  "buffered_baseline": "prepared/frontend-decoding-20261026-v1/buffered_raw-rows.json",
+  "buffered_report": "prepared/frontend-decoding-20261026-v1/report.json",
+  "buffered_cache": "prepared/frontend-isolation-20261026-v1",
+  "frontend": {"core_samples": 50, "left_samples": 2000, "right_samples": 200, "initial_crop": 8},
+  "synthetic_extension": {"samples": 2000, "channel_statistic": "median_of_last200receivedsamples", "emitted": false},
+  "beam": 150,
+  "maximum_per_degradation": 0.02,
+  "maximum_wer_degradation": 0.02,
+  "confirmation_wer_interval_upper": 0.02,
+  "seed": 20261026,
+  "test_access": false,
+  "training_allowed": false,
+  "selection": "One mechanistic boundary correction after preserving failed v1/v2. Fixed median continuation, no geometry/statistic/beam/LM-weight search. Cal70 first, once-only confirmation105 only if calibration passes unchanged2ppPER/WER/nonempty gates. No fallback after confirmation failure."
+}

@@ -1,13 +1,22 @@
 import os, pickle, sys, torch
+from runtime_paths import resolve_paths
+from cache_contract import require_cache_mode
 
 # horrible hack to get around this repo not being a proper python package
-SCRIPT_DIR = os.getcwd()
+_paths = resolve_paths()
+SCRIPT_DIR = str(_paths.repo)
 sys.path.append(SCRIPT_DIR)
+CACHE_TOGGLE_PHONES = True
+for split_name in ("train", "val", "test"):
+    require_cache_mode(
+        _paths.librispeech_root / "librispeech-cache" / f"{split_name}_phoneme_cache",
+        CACHE_TOGGLE_PHONES,
+    )
 from data_utils import TextTransform
 from dataloaders import LibrispeechDataset, cache_dataset
 from datasets import load_dataset
 
-librispeech_directory = "D:/Blcdata/hf_cache"
+librispeech_directory = str(_paths.librispeech_root)
 ##
 print("Loading datasets...")
 librispeech_datasets = load_dataset("librispeech_asr", cache_dir=librispeech_directory)
@@ -22,9 +31,9 @@ librispeech_train = torch.utils.data.ConcatDataset(
 librispeech_clean_val = librispeech_datasets["validation.clean"]
 librispeech_clean_test = librispeech_datasets["test.clean"]
 
-normalizers_file = os.path.join(SCRIPT_DIR, "normalizers.pkl")
+normalizers_file = str(_paths.normalizers)
 mfcc_norm, emg_norm = pickle.load(open(normalizers_file, "rb"))
-text_transform = TextTransform(togglePhones=False)
+text_transform = TextTransform(togglePhones=CACHE_TOGGLE_PHONES)
 
 ##
 scratch_directory = "/scratch"

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Silent Desk | Conversation bench</title>
+<link rel="stylesheet" href="desk.css">
+<script defer src="loop.js"></script><script defer src="desk.js"></script>
+<main>
+  <header><strong>MONA / SILENT DESK</strong><span>Bench 01 &nbsp; / &nbsp; English</span></header>
+  <h1>A conversation, without a microphone.</h1>
+  <p>Try the confirmation step with simulated recognition. Nothing is recorded or sent off this device.</p>
+  <aside>Input: simulated MONA events &nbsp; | &nbsp; Assistant: scripted, offline</aside>
+  <section><h2>01 / Prepare a question</h2>
+    <label for="prompt">Simulated transcript</label>
+    <input id="prompt" maxlength="1200" value="What is opportunity cost?">
+    <div class="actions"><button id="start">Start turn</button><button id="finish" disabled>Finish input</button></div>
+    <small>For a second turn, try "Give me an example." Starting a turn interrupts the previous answer.</small>
+  </section>
+  <section><h2>02 / Review before sending</h2>
+    <output id="candidate" aria-live="polite">No input yet.</output>
+    <label><input id="audio" type="checkbox" checked> Read answers with an installed English voice</label>
+    <div class="actions"><button id="confirm" disabled>Confirm and send</button><button id="cancel" disabled>Discard / interrupt</button></div>
+  </section>
+  <section><h2>03 / Assistant answer</h2>
+    <output id="answer" aria-live="polite">No reply yet.</output>
+    <p role="status" id="status">Ready.</p>
+    <button id="clear">Clear conversation</button>
+  </section>
+</main>
+</html>

@@ -6,6 +6,7 @@ import hashlib
 import importlib.metadata
 import json
 import logging
+import math
 import os
 import random
 from pathlib import Path
@@ -46,6 +47,22 @@ def config_contract(config: dict) -> str:
     return hashlib.sha256(json.dumps(stable, sort_keys=True).encode()).hexdigest()
 
 
+def is_full_training_cohort(config: dict) -> bool:
+    """Identify an uncapped training partition, including explicit-ID subsets."""
+    return not bool(config.get("train_limit") or config.get("train_ids"))
+
+
+def learning_rate_multiplier(step: int, warmup: int, schedule: str = "constant") -> float:
+    """Warm up by optimizer updates; optionally decay without an epoch-budget dependency."""
+    if schedule not in {"constant", "inverse_sqrt"}:
+        raise ValueError(f"Unknown learning-rate schedule: {schedule}")
+    update = step + 1
+    warmup = max(1, warmup)
+    if update <= warmup:
+        return update / warmup
+    return math.sqrt(warmup / update) if schedule == "inverse_sqrt" else 1.0
+
+
 class TrainingDataset(PreparedEMGDataset):
     def __init__(self, prepared: Path, role: str, config: dict, limit: int = 0) -> None:
         super().__init__(prepared, role)
@@ -55,6 +72,13 @@ class TrainingDataset(PreparedEMGDataset):
             r["shape"][0], (r.get("paired_voiced") or r)["shape"][0]) * 0.68906 > window]
         excluded = set(self.excluded_long_ids)
         self.rows = [r for r in self.rows if r["id"] not in excluded]
+        cohort = config.get(f"{role}_ids")
+        if cohort is not None:
+            available = {r["id"] for r in self.rows}
+            if not cohort or len(set(cohort)) != len(cohort) or not set(cohort) <= available:
+                raise ValueError("Explicit cohort must contain unique eligible IDs from its own partition")
+            wanted = set(cohort)
+            self.rows = [r for r in self.rows if r["id"] in wanted]
         if limit:
             self.rows = sorted(self.rows, key=lambda r: (len(r["text_int"]), r["id"]))[:limit]
         if not self.rows:
@@ -114,6 +138,12 @@ class MONATrainingModule(pl.LightningModule):
         self.save_hyperparameters({"config": config, "tokens": tokens, "data_hash": data_hash})
         self.val_edits = 0
         self.val_phones = 0
+        self.val_utterances = 0
+        self.val_empty = 0
+        self.val_frames = 0
+        self.val_blank_frames = 0
+        self.val_blank_probability = 0.0
+        self.collapse_streak = 0
         self.pending_cuda_rng = None
 
     def ctc_loss(self, prediction: torch.Tensor, targets: torch.Tensor,
@@ -185,38 +215,105 @@ class MONATrainingModule(pl.LightningModule):
         return terms, pred, lengths
 
     def training_step(self, batch: list[dict], batch_idx: int) -> torch.Tensor:
-        terms, _, _ = self.objective(batch)
+        terms, predictions, lengths = self.objective(batch)
         self.log_dict({"train_" + k: v for k, v in terms.items()}, batch_size=len(batch))
+        if self.config.get("optimization_diagnostics", False):
+            with torch.no_grad():
+                errors, phones, empty, blanks, frames = 0, 0, 0, 0, 0
+                for row, pred, length in zip(batch, predictions, lengths.tolist()):
+                    valid = pred[:length // 8].float()
+                    output = greedy_phones(valid, len(self.tokens) - 1)
+                    target = row["text_int"].tolist()
+                    errors += edit_distance(target, output)
+                    phones += len(target)
+                    empty += not bool(output)
+                    blanks += int((valid.argmax(-1) == len(self.tokens) - 1).sum())
+                    frames += len(valid)
+                self.log_dict({"train_per_dropout": errors / max(1, phones),
+                               "train_empty_fraction": empty / len(batch),
+                               "train_blank_fraction": blanks / max(1, frames),
+                               "learning_rate": self.optimizers().param_groups[0]["lr"]},
+                              batch_size=len(batch))
         return terms["loss"]
+
+    def on_before_optimizer_step(self, optimizer: torch.optim.Optimizer) -> None:
+        if self.config.get("optimization_diagnostics", False):
+            values = [p.grad.detach().float().norm() for p in self.parameters() if p.grad is not None]
+            self.log("gradient_norm_unclipped", torch.stack(values).norm())
+            gradient = self.network.emg_conv_blocks[0].conv1.weight.grad
+            self.log("first_conv_gradient", gradient.detach().float().norm())
 
     def on_validation_epoch_start(self) -> None:
         self.val_edits = 0
         self.val_phones = 0
+        self.val_utterances = 0
+        self.val_empty = 0
+        self.val_frames = 0
+        self.val_blank_frames = 0
+        self.val_blank_probability = 0.0
 
     def validation_step(self, batch: list[dict], batch_idx: int) -> None:
         x, lengths = self._pad([r["raw_emg"] for r in batch], self.config["window_samples"])
         prediction = self.network(x, lengths)
         for row, logits, length in zip(batch, prediction, lengths.tolist()):
             target = row["text_int"].tolist()
-            phones = greedy_phones(logits[:length // 8], len(self.tokens) - 1)
+            valid = logits[:length // 8].float()
+            phones = greedy_phones(valid, len(self.tokens) - 1)
             self.val_edits += edit_distance(target, phones)
             self.val_phones += len(target)
+            self.val_utterances += 1
+            self.val_empty += not bool(phones)
+            self.val_frames += len(valid)
+            self.val_blank_frames += int((valid.argmax(-1) == len(self.tokens) - 1).sum())
+            self.val_blank_probability += float(valid[:, -1].exp().sum())
+
+    def update_collapse_guard(self, empty: int, utterances: int, epoch: int,
+                              step: int | None = None) -> None:
+        guard = self.config.get("collapse_guard", {})
+        eligible = (epoch + 1 >= guard.get("start_epoch", 3)
+                    and (step is None or step >= self.config.get("warmup_steps", 0)))
+        self.collapse_streak = self.collapse_streak + 1 if eligible and utterances > 0 and empty == utterances else 0
+        if guard.get("patience", 0) > 0 and self.collapse_streak >= guard["patience"]:
+            raise RuntimeError(f"CTC collapse guard: all {utterances} development predictions empty "
+                               f"for {self.collapse_streak} consecutive eligible validations")
 
     def on_validation_epoch_end(self) -> None:
-        counts = torch.tensor([self.val_edits, self.val_phones], dtype=torch.float64, device=self.device)
+        counts = torch.tensor([self.val_edits, self.val_phones, self.val_empty, self.val_utterances,
+                               self.val_blank_frames, self.val_frames, self.val_blank_probability],
+                              dtype=torch.float64, device=self.device)
         if torch.distributed.is_available() and torch.distributed.is_initialized():
             torch.distributed.all_reduce(counts)
         self.log("val_per", counts[0] / counts[1].clamp(min=1), sync_dist=False)
+        self.log("val_empty_fraction", counts[2] / counts[3].clamp(min=1), sync_dist=False)
+        self.log("val_blank_fraction", counts[4] / counts[5].clamp(min=1), sync_dist=False)
+        self.log("val_blank_probability", counts[6] / counts[5].clamp(min=1), sync_dist=False)
+        if not self.trainer.sanity_checking:
+            try:
+                self.update_collapse_guard(int(counts[2]), int(counts[3]), self.current_epoch, self.global_step)
+            except RuntimeError:
+                root = Path(self.trainer.default_root_dir)
+                self.trainer.save_checkpoint(root / f"collapse-epoch-{self.current_epoch:03d}.ckpt")
+                if self.trainer.is_global_zero:
+                    (root / "collapse.json").write_text(json.dumps({
+                        "epoch": self.current_epoch, "global_step": self.global_step,
+                        "empty_utterances": int(counts[2]), "utterances": int(counts[3]),
+                        "blank_probability": float(counts[6] / counts[5].clamp(min=1)),
+                        "consecutive_empty_validations": self.collapse_streak,
+                        "quality_passed": False}, indent=2), encoding="utf-8")
+                raise
 
     def configure_optimizers(self) -> dict:
         optimizer = torch.optim.AdamW(self.parameters(), lr=self.config["learning_rate"],
                                       weight_decay=self.config["weight_decay"])
         warmup = self.config["warmup_steps"]
-        scheduler = torch.optim.lr_scheduler.LambdaLR(optimizer, lambda step: min(1.0, (step + 1) / max(1, warmup)))
+        schedule = self.config.get("lr_schedule", "constant")
+        scheduler = torch.optim.lr_scheduler.LambdaLR(
+            optimizer, lambda step: learning_rate_multiplier(step, warmup, schedule))
         return {"optimizer": optimizer, "lr_scheduler": {"scheduler": scheduler, "interval": "step"}}
 
     def on_save_checkpoint(self, checkpoint: dict) -> None:
         checkpoint["run_contract"] = {"config": self.contract, "data": self.data_hash}
+        checkpoint["collapse_streak"] = self.collapse_streak
         state = np.random.get_state()
         checkpoint["rng_state"] = {"torch": torch.get_rng_state(), "python": random.getstate(),
             "numpy": [state[0], state[1].tolist(), state[2], state[3], state[4]],
@@ -225,6 +322,7 @@ class MONATrainingModule(pl.LightningModule):
     def on_load_checkpoint(self, checkpoint: dict) -> None:
         if checkpoint.get("run_contract") != {"config": self.contract, "data": self.data_hash}:
             raise ValueError("Resume configuration or data contract differs")
+        self.collapse_streak = checkpoint.get("collapse_streak", 0)
         if "rng_state" in checkpoint:
             state = checkpoint["rng_state"]
             torch.set_rng_state(state["torch"].cpu())
@@ -318,6 +416,7 @@ def main() -> None:
         os.environ["WANDB_CACHE_DIR"] = str((args.output / "wandb-cache").resolve())
         loggers.append(WandbLogger(project="mona-local", save_dir=str(args.output), offline=True, log_model=False))
     trainer = pl.Trainer(max_epochs=config["epochs"], accelerator=config["accelerator"],
+        default_root_dir=str(args.output.resolve()),
         devices=config["devices"], precision=config["precision"], deterministic=True,
         logger=loggers, callbacks=[checkpoint],
         gradient_clip_val=1.0, enable_model_summary=False, num_sanity_val_steps=0, log_every_n_steps=1)
@@ -325,7 +424,7 @@ def main() -> None:
         saved = torch.load(args.resume, map_location="cpu", weights_only=True)
         model.on_load_checkpoint(saved)
     trainer.fit(model,
-        DataLoader(train, batch_size=config["batch_size"], shuffle=False,
+        DataLoader(train, batch_size=config["batch_size"], shuffle=config.get("shuffle_train", False),
                    num_workers=config["workers"], collate_fn=collate_examples),
         DataLoader(dev, batch_size=config["batch_size"], shuffle=False,
                    num_workers=config["workers"], collate_fn=collate_examples),
@@ -341,7 +440,8 @@ def main() -> None:
     (args.output / "result.json").write_text(json.dumps({"global_step": trainer.global_step,
         "best_checkpoint": checkpoint.best_model_path, "best_dev_per": float(checkpoint.best_model_score),
         "export_sha256": sha256(exported), "resume": str(args.resume) if args.resume else None,
-        "full_training": not bool(config.get("train_limit")), "live_qualified": False}, indent=2))
+        "train_examples": len(train), "dev_examples": len(dev),
+        "full_training": is_full_training_cohort(config), "live_qualified": False}, indent=2))
 
 
 if __name__ == "__main__":

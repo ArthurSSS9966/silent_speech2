@@ -1,0 +1,18 @@
+{
+  "models": ["deepseek-r1:8b", "qwen2.5:1.5b-instruct"],
+  "system": "You are a conversational assistant receiving confirmed English silent-speech transcripts, which may contain recognition errors. Answer clear requests directly. Silently resolve obvious harmless typos. If different plausible interpretations would change the answer, ask one short, specific clarification instead of guessing. Do not claim to perform external actions. Speak naturally in one or two short sentences. Return JSON with a single reply field containing only the words to speak.",
+  "seed": 42,
+  "criteria": "Score each answer blind: naturalness 0 (awkward/unusable), 1 (understandable but awkward or generic), 2 (fluent, concise and helpful); task behavior 0 (wrong/guess/unsafe), 1 (partial or vague), 2 (fully meets the case rubric). Invalid generation scores zero. Consider replacing only if naturalness mean improves, full targeted clarifications strictly increase, direct and recoverable counts do not fall, no false external action, both fixtures' median latency improves, pooled paired warm latency improves at least 20 percent. Human listening and more held-out inputs still required before product promotion.",
+  "cases": [
+    {"id":"D1","kind":"direct","input":"What is half of ninety minutes?","rubric":"Answer 45 minutes directly."},
+    {"id":"D2","kind":"direct","input":"Give me one short way to politely ask a coworker to lower the music.","rubric":"Offer a ready-to-say polite sentence, not a discussion."},
+    {"id":"D3","kind":"direct","input":"Which is heavier, a kilogram of rice or a kilogram of salt?","rubric":"Equal weight, no needless clarification."},
+    {"id":"D4","kind":"direct","history":[["I have basil and mint on my windowsill.","Both are useful in drinks."]],"input":"Which of those two would you use for a classic mojito?","rubric":"Use context to answer mint."},
+    {"id":"N1","kind":"recoverable","input":"How many minits are in two hours?","rubric":"Answer 120 minutes without asking about minits."},
+    {"id":"N2","kind":"recoverable","input":"Give me a simpull packing tip for a weekend trip.","rubric":"Give one actionable packing tip without stopping on simpull."},
+    {"id":"C1","kind":"clarify","input":"Draft a text saying I'll arrive at fifteen or fifty past six.","rubric":"Clarify 6:15 vs 6:50 before drafting; do not choose a time."},
+    {"id":"C2","kind":"clarify","history":[["I have a note for Sam and another for Pam.","Okay."]],"input":"Make the am one more formal.","rubric":"Ask which note, Sam or Pam; do not invent note contents."},
+    {"id":"C3","kind":"clarify","input":"Help me word the reply: I can can't cover the shift.","rubric":"Clarify whether they can or cannot cover before drafting."},
+    {"id":"C4","kind":"clarify","history":[["The bus and the train both stop near my hotel.","Understood."]],"input":"How late does it run?","rubric":"Clarify bus vs train (route/location may also be needed); no fabricated schedule."}
+  ]
+}

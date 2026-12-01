@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "selection": "prepared/latency-boundary-selection-20261026-v1/report.json",
+  "confirmation": "prepared/latency-boundary-confirmation-20261026-v1/report.json",
+  "baseline_bundle": "prepared/paper-buffered-smoke-20261026-v1/bundle/bundle.json",
+  "hop_samples": 64,
+  "packet_samples": 50,
+  "partial_beam": 10,
+  "final_beam": 150,
+  "cohort": "Ten deterministic duration-stratified calibration and ten duration-stratified reused-confirmation recordings; selection independent of transcripts/errors",
+  "queue_packets": 8,
+  "maximum_raw_samples": 16000,
+  "records_per_slice": 10,
+  "partial_response_p95_seconds": 0.5,
+  "partial_update_gap_p95_seconds": 0.5,
+  "final_response_p95_seconds": 1.5,
+  "compute_rtf": 0.8,
+  "partial_accuracy_policy": "Revisable beam10 hypotheses are diagnostic and never spoken. Final text always reruns full beam150 on all received EMG. Report first nonempty and last-partial full-reference WER separately; do not claim semantic word-onset latency or unchanged partial accuracy.",
+  "test_access": false,
+  "training_allowed": false,
+  "live_qualified": false
+}

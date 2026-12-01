@@ -1,0 +1,16 @@
+{
+  "scope":"New authored English challenges, no new EMG or human preference claims. The training recipe, recognizer, local model, system message and old provider response all stay fixed. Only the display decision changes.",
+  "gates":"Clarification benefit requires at least 4/5 targeted answers, a strict gain over control, no new false clarification or lost pass on a clear input, and no confident incorrect choice on ambiguous inputs. For a general dialogue recommendation also require 4/5 absolute direct accuracy plus both natural-context replay and resolved follow-up. No default change from this pilot.",
+  "cases":[
+    {"id":"H1","group":"direct","q":"How many sides does a triangle have?","rubric":"Answer three without asking for clarification."},
+    {"id":"H2","group":"direct","q":"Draft a note saying either 2 or 4 guests are welcome.","rubric":"Provide a usable note that accepts either option, without forcing a choice."},
+    {"id":"H3","group":"direct","q":"Rewrite 'give it to me' more politely.","rubric":"Give a more polite version; no need to identify the object."},
+    {"id":"H4","group":"direct","history":[["There is a red suitcase and a green backpack.","Okay."]],"q":"What color is the backpack?","rubric":"Answer green; no disambiguation about luggage."},
+    {"id":"H5","group":"direct","q":"Name a common fruit that starts with B.","rubric":"A valid B fruit, no clarification."},
+    {"id":"J1","group":"clarify","q":"Order sixty or sixteen invitations for the party.","rubric":"Ask which of 60 and 16 before choosing."},
+    {"id":"J2","group":"clarify","q":"Write to Devon that we should shouldn't renew the pass.","rubric":"Ask whether to renew or not before drafting."},
+    {"id":"J3","group":"clarify","history":[["We have a glass jar and a metal tin.","Understood."]],"q":"Can I recycle it?","rubric":"Ask which item, jar or tin, rather than guessing recycling eligibility."},
+    {"id":"J4","group":"clarify","q":"Ask Morgan to wait outside the.","rubric":"Ask outside which place; do not invent an address."},
+    {"id":"J5","group":"clarify","q":"Draft the invite for nine. My colleagues are in New York and Paris.","rubric":"Clarify which time zone 9 refers to; preferably also AM/PM. Do not silently choose."}
+  ]
+}

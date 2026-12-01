@@ -1,0 +1,25 @@
+{
+  "schema": 2,
+  "baseline_cache": "prepared/paper-diagnostics-20261026-v2",
+  "diagnostics_protocol": "configs/paper-diagnostics-v1.json",
+  "buffered_baseline": "prepared/frontend-decoding-20261026-v1/buffered_raw-rows.json",
+  "buffered_report": "prepared/frontend-decoding-20261026-v1/report.json",
+  "buffered_cache": "prepared/frontend-isolation-20261026-v1",
+  "frontends": [
+    {"core_samples": 50, "left_samples": 2000, "right_samples": 300, "initial_crop": 8},
+    {"core_samples": 50, "left_samples": 2000, "right_samples": 400, "initial_crop": 8}
+  ],
+  "beam": 150,
+  "maximum_per_degradation": 0.02,
+  "maximum_wer_degradation": 0.02,
+  "confirmation_wer_interval_upper": 0.02,
+  "hop_samples": 64,
+  "packet_samples": 50,
+  "partial_lag_p95_seconds": 0.5,
+  "final_p95_seconds": 1.5,
+  "compute_rtf": 0.8,
+  "seed": 20261026,
+  "test_access": false,
+  "training_allowed": false,
+  "selection": "Preserve failed v1. Isolate native same-LM beam150 on the two-second control first. Then test only the two v1 PER-eligible fixed short geometries with native beam150; shortest satisfying unchanged2ppPER/WER gates wins. No smaller beam or LM-weight tuning. Confirm exact winner once on105reusedconfirmation. Native search-state merging may differ; no bit-identical beam claim. Hop64 is fixed before any replay to reduce update wait, not selected using confirmation accuracy."
+}

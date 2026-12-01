@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "diagnostics_protocol": "configs/paper-diagnostics-v1.json",
+  "cache": "prepared/paper-diagnostics-20261026-v2",
+  "baseline_rows": "prepared/paper-decoder-diagnostics-20261026-v1/baseline-rows.json",
+  "old_portability_rows": "prepared/paper-portability-20261026-v1/rows.json",
+  "candidate": "buffered_raw",
+  "frontend": {"core_samples": 250, "left_samples": 2000, "right_samples": 2000, "initial_crop": 8},
+  "variants": ["offline_rebuilt", "resampler_only", "offset_only", "end_only", "causal_matched", "causal_v1_matched", "causal_v1_raw", "buffered_oracle", "buffered_raw", "buffered_bounded"],
+  "decode_variants": ["offset_only", "end_only", "causal_matched", "causal_v1_matched", "buffered_raw", "buffered_bounded"],
+  "beam_size": 150,
+  "core_frames": 64,
+  "left_frames": 256,
+  "right_frames": 43,
+  "maximum_candidate_wer_degradation_vs_offline": 0.02,
+  "minimum_candidate_wer_improvement_vs_causal": 0.20,
+  "maximum_candidate_per_degradation_vs_offline": 0.02,
+  "seed": 20261026,
+  "test_access": false,
+  "training_allowed": false,
+  "live_qualified": false,
+  "selection_policy": "One fixed frontend, no development-driven geometry or decoder tuning; 70 calibration and 105 reused confirmation reported separately; extra30 descriptive only. Oracle length is diagnostic only."
+}

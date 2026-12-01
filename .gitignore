@@ -206,3 +206,13 @@ gaddy-alignments/
 *.npy
 *.wav
 *.flac
+
+# Workstation state and generated run evidence, not distributable source.
+/.playwright-cli/
+/.idea/
+/reports/
+/mfa
+*.safetensors
+*.onnx
+*.npz
+*.ptl

@@ -1,0 +1,21 @@
+# Research inputs and outputs stay local, including metadata and transcripts.
+/data/
+/Dataset/
+/cache/
+/models/
+/reports/
+/output/
+__pycache__/
+*.py[cod]
+*.npy
+*.npz
+*.mat
+*.wav
+*.flac
+*.pt
+*.pth
+*.ckpt
+*.zip
+*.xlsx
+.env
+.env.*

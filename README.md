@@ -1,5 +1,16 @@
 ## MONA LISA
 
+### Research modules in this fork
+
+- [Mandarin EMG research](mandarin_ave/README.md): AVE-Speech preprocessing,
+  text/speech route comparisons, calibration, and synthetic CPU tests.
+- [Source-only installation boundary](SOURCE_PORTABILITY.md): what is included
+  in this repository and which runtime inputs must be supplied separately.
+
+The Mandarin module is a separate research pipeline, not a validated silent
+Mandarin extension of the English runtime. The MONA LISA description below is
+the original implementation's documentation, not a claim about this fork's results.
+
 This repository contains code for training Multimodal Orofacial Neural Audio (MONA) and Large Language
 Model (LLM) Integrated Scoring Adjustment
 (LISA). Together, MONA LISA sets a new state-of-the art for decoding silent speech, achieving 7.3% WER on validation data for open vocabulary.

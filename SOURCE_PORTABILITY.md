@@ -20,3 +20,11 @@ Do not add private assessments, project planning, experiment output, machine
 settings or local credentials to make a test pass. Supply these separately in
 the intended environment. A source snapshot does not qualify live hardware,
 promote any recognition model, or reproduce previous research results.
+
+## Mandarin research
+
+The integrated [mandarin_ave](mandarin_ave/README.md) module contains the existing
+AVE-Speech Mandarin research source and synthetic tests. It is independent of
+the English MONA runtime: no Mandarin model is promoted to serving by this merge.
+Data, caches, checkpoints, experiment outputs and private project planning are
+not included. Pass explicit dataset/cache paths when running its research tools.
